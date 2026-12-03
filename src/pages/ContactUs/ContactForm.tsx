@@ -13,7 +13,6 @@ import ContactSuccess from "./ContactSuccess";
 
 type Field = (typeof FormFields)[number];
 
-/* Label shown in the review list: the field label, else its placeholder */
 function labelOf(field: Field): string {
     if ("label" in field && typeof field.label === "string") return field.label;
     if ("placeholder" in field && typeof field.placeholder === "string") return field.placeholder;
@@ -35,7 +34,6 @@ function ContactForm() {
     const [reviewOpen, setReviewOpen] = useState(false);
     const [sentOpen, setSentOpen] = useState(false);
 
-    /* ----- step 1: the form is submitted -> show the review modal ----- */
     const handleSubmit = (
         e: React.FormEvent<HTMLFormElement>
     ) => {
@@ -55,15 +53,11 @@ function ContactForm() {
         setReviewOpen(true);
     };
 
-    /* ----- step 2: confirmed in the modal -> really send ----- */
     const handleConfirm = async () => {
         if (isSubmitting || !turnstileToken) return;
 
-        /* ASSUMPTION: submitForm resolves to `true` when the message was sent.
-           If useContactForm doesn't return that yet, see the note in the chat. */
         const sent = (await submitForm(turnstileToken)) as unknown;
 
-        /* a Turnstile token can only be used once */
         setTurnstileToken("");
         turnstileRef.current?.reset();
 

@@ -122,10 +122,6 @@ function HomeServices({
 
   /* =======================================================
      RAIL CLICK: SCROLL TO THE POINT WHERE THAT CARD IS ON TOP
-
-     Slot k sits at (stackTop + sum of earlier heights + gaps)
-     before it sticks. Card k is fully on top once that spot
-     reaches the sticky offset.
   ======================================================= */
 
   const goToService = (index: number) => {

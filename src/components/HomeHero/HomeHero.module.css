@@ -10,9 +10,13 @@
   --minify: 0;
   --hero-min-scale: 0.68;
   --hero-scroll: 45svh;
-  --hero-height: max(100svh, 44rem);
 
-  height: calc(var(--hero-height) + var(--hero-scroll));
+}
+
+.stage::after {
+  content: '';
+  display: block;
+  height: var(--hero-scroll);
 }
 
 @media (max-width: 767px) {
@@ -24,11 +28,12 @@
 .sticky {
   @apply sticky top-0 w-full overflow-hidden;
 
-  height: var(--hero-height);
+  /* content-sized: follows the card height */
+  height: auto;
 }
 
 /* =========================================================
-   BACKDROP (REVEALED AS THE CARD SHRINKS)
+   BACKDROP
 ========================================================= */
 
 .backdrop {
@@ -42,7 +47,7 @@
 ========================================================= */
 
 .card {
-  @apply relative z-10 flex h-full w-full flex-col overflow-hidden bg-background pt-28 will-change-transform sm:pt-36;
+  @apply relative z-10 flex h-auto w-full flex-col overflow-hidden bg-background pt-28 will-change-transform sm:pt-36;
 
   transform: scale(calc(1 - var(--minify) * (1 - var(--hero-min-scale))));
   border-radius: calc(var(--minify) * 2rem);
@@ -138,15 +143,22 @@
 ========================================================= */
 
 .mediaReveal {
-  @apply mt-10 flex min-h-0 w-full flex-1 flex-col sm:mt-14;
+  @apply mt-10 w-full flex-none sm:mt-14;
 }
 
 .media {
-  @apply relative min-h-40 flex-1 overflow-hidden bg-neutral-100 sm:min-h-48;
+  @apply relative w-full overflow-hidden bg-neutral-100;
+  aspect-ratio: 1900 / 325;
+}
+
+@media (max-width: 767px) {
+  .media {
+    aspect-ratio: 16 / 7;
+  }
 }
 
 .video {
-  @apply absolute inset-0 size-full object-cover;
+  @apply absolute inset-0 size-full object-cover object-center;
 }
 
 /* =========================================================
@@ -156,6 +168,10 @@
 @media (prefers-reduced-motion: reduce) {
   .stage {
     height: auto;
+  }
+
+  .stage::after {
+    display: none;
   }
 
   .sticky {

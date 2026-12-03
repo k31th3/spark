@@ -71,6 +71,8 @@ function HomeHeroMedia({ video }: { video: HomeHeroVideo }) {
       <video
         ref={videoRef}
         className={styles.video}
+        width={1900}
+        height={325}
         poster={video.poster}
         muted
         autoPlay

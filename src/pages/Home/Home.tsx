@@ -15,8 +15,8 @@ import HomeFAQ from "@/components/HomeFaq/HomeFaq";
 import type { HomeFAQItem } from "@/components/HomeFaq/HomeFaq.types";
 
 import {
-	SitAnimation, Cahel, Logo, Hardware, Software, Security, Applications,
-	Finya, Ubas, QSystem, AboutVideo, TextBeforeGoogle, Human, WeKeepItSimple,
+	SitAnimation, Cahel, Logo, WebDevelopment, ItServices, Hardware, Cloud, SystemIntegration,
+	SupportMaintenance, Ubas, QSystem, AboutVideo, TextBeforeGoogle, Human, WeKeepItSimple,
 	MoreThanMaintenance, FaqImg
 } from "@/assets";
 
@@ -50,7 +50,6 @@ const HERO = {
 
 const PROJECTS: Project[] = [
 	{ id: "work-1", title: "Cahel", category: "Web design", year: "2026", image: Cahel, href: "/contact-us" },
-	{ id: "work-2", title: "Finya", category: "App development", year: "2026", image: Finya, href:"/contact-us" },
 	{ id: "work-3", title: "Ubas", category: "Branding", year: "2025", image: Ubas, href: "/contact-us" },
 	{ id: "work-4", title: "QSystem", category: "Web design", year: "2025", image: QSystem, href: "/contact-us" },
 ];
@@ -89,45 +88,61 @@ const ABOUT = {
    SERVICES CONTENT
 ========================================================= */
 
-const SERVICES_PAGE = "/services";
-
 const SERVICES: { items: HomeServiceItem[] } = {
 	items: [
+		{
+			id: "web-development",
+			title: "Web Development",
+			image: WebDevelopment,
+			description:
+				"Fast, modern websites and web apps built around how your business actually works.",
+			href: "/web-development",
+			tags: ["Websites", "Web apps", "E-commerce"],
+		},
+		{
+			id: "it-services",
+			title: "IT Services",
+			image: ItServices,
+			description:
+				"Dependable IT for your team, from setup to security, so technology stays out of the way.",
+			href: "/it-services",
+			tags: ["Infrastructure", "Networking", "Security"],
+		},
 		{
 			id: "hardware",
 			title: "Hardware",
 			image: Hardware,
 			description:
 				"Reliable equipment, set up and supported, so your team spends less time on broken devices.",
-			href: `${SERVICES_PAGE}?tab=0`,
+			href: "/404", 
 			tags: ["Devices", "Networking", "Setup"],
 		},
 		{
-			id: "software",
-			title: "Software",
-			image: Software,
+			id: "cloud-solutions",
+			title: "Cloud Solutions",
+			image: Cloud,
 			description:
-				"Custom and off-the-shelf software chosen and built around how your business actually works.",
-			href: `${SERVICES_PAGE}?tab=1`,
-			tags: ["Custom builds", "Integrations", "Support"],
+				"Move to the cloud with a plan that keeps your data safe, your systems available and your costs in check.",
+			href: "/cloud-solutions",
+			tags: ["Migration", "Hosting", "Backup"],
 		},
 		{
-			id: "security",
-			title: "Security",
-			image: Security,
+			id: "system-integration",
+			title: "System Integration",
+			image: SystemIntegration,
 			description:
-				"Practical protection for your data, devices and people, without slowing the work down.",
-			href: `${SERVICES_PAGE}?tab=2`,
-			tags: ["Data protection", "Access control", "Monitoring"],
+				"Connect the tools you already use so data flows between them and your team stops re-entering it.",
+			href: "/system-integration",
+			tags: ["APIs", "Automation", "Data sync"],
 		},
 		{
-			id: "applications",
-			title: "Applications",
-			image: Applications,
+			id: "support-maintenance",
+			title: "Support & Maintenance",
+			image: SupportMaintenance,
 			description:
-				"Web and mobile apps designed, built and maintained to grow with you.",
-			href: `${SERVICES_PAGE}?tab=3`,
-			tags: ["Web apps", "Mobile apps", "Maintenance"],
+				"Ongoing monitoring, updates and quick fixes, so small issues never become downtime.",
+			href: "/support-and-maintenance",
+			tags: ["Monitoring", "Updates", "Helpdesk"],
 		},
 	],
 };
@@ -262,7 +277,7 @@ function Home()
                         eyebrow="Work"
                         title="Selected work"
                         projects={PROJECTS}
-                        viewAllHref={WORK_PAGE}
+                        viewAllHref="company-portfolio"
                     />
 
                     {/* ===== ABOUT (ANCHOR: #about) ===== */}
