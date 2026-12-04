@@ -14,7 +14,11 @@ import { useScrollLock } from '@/hooks/useScrollLock'
 import { cn } from '@/lib/utils'
 
 import ProgressiveBlur from '@/components/HomeWhyUs/ProgressiveBlur'
-import type { RevealCardLine } from '@/components/RevealCard/RevealCard.types'
+import type {
+  RevealCardClock,
+  RevealCardLine,
+  RevealCardTiming,
+} from '@/components/RevealCard/RevealCard.types'
 
 import styles from './RevealStory.module.css'
 
@@ -30,8 +34,23 @@ const WORD_MS = 140
 const HOLD_BASE = 800
 const HOLD_PER_WORD = 35
 
-
 const UNCOVER_LEAD_MS = 200
+
+const START_DELAY_MS = EXPAND_MS - 150
+
+const WORD_EARLY_MS = 50
+
+const SYNC_EXIT_S = 0.2
+
+const END_MARGIN_S = 0.05
+
+const STALL_MS = 1500
+
+const MIN_SLIDE_MS = 900
+
+const WORD_FADE_MS = 300
+
+const REVEAL_SHARE = 0.8
 
 /* =========================================================
    CARD SHAPE
@@ -55,13 +74,21 @@ type Origin = {
   photo: string
 }
 
-type Word = { text: string; i: number }
+type Word = {
+  text: string
+  i: number
+
+  at?: number
+}
 
 type Slide = {
   rows: Word[][]
   tone?: 'strong' | 'accent'
   count: number
+
   duration: number
+
+  wordMs: number
 }
 
 type RevealStoryProps = {
@@ -72,6 +99,10 @@ type RevealStoryProps = {
   tone: 'violet' | 'sunset'
 
   image?: string
+
+  timing?: RevealCardTiming
+
+  clock?: RevealCardClock
 
   originRef: RefObject<HTMLElement | null>
 
@@ -87,10 +118,22 @@ type RevealStoryProps = {
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function buildSlides(lines: RevealCardLine[]): Slide[] {
-  return lines.map((line) => {
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value))
+
+function buildSlides(
+  lines: RevealCardLine[],
+  timing: RevealCardTiming | undefined,
+  startDelay: number
+): Slide[] {
+  const cues = timing?.cues
+
+  return lines.map((line, n) => {
     const text = typeof line === 'string' ? line : line.text
     const tone = typeof line === 'string' ? undefined : line.tone
+
+    const slideStart = n === 0 ? startDelay / 1000 : cues?.[n - 1]
+    const spoken = timing?.words?.[n]
 
     let i = 0
 
@@ -98,15 +141,41 @@ function buildSlides(lines: RevealCardLine[]): Slide[] {
       row
         .split(/\s+/)
         .filter(Boolean)
-        .map((word): Word => ({ text: word, i: i++ }))
+        .map((word): Word => {
+          const index = i++
+          const said = spoken?.[index]
+
+          const at =
+            said !== undefined && slideStart !== undefined
+              ? Math.max(0, (said - slideStart) * 1000 - WORD_EARLY_MS)
+              : undefined
+
+          return { text: word, i: index, at }
+        })
     )
 
-    return {
-      rows,
-      tone,
-      count: i,
-      duration: LEAD_MS + i * WORD_MS + HOLD_BASE + i * HOLD_PER_WORD,
+    let duration = LEAD_MS + i * WORD_MS + HOLD_BASE + i * HOLD_PER_WORD
+    let wordMs = WORD_MS
+
+    const lineEnd = cues?.[n]
+    const lineStart = n === 0 ? 0 : cues?.[n - 1]
+
+    if (lineEnd !== undefined && lineStart !== undefined) {
+      const total = Math.max(
+        MIN_SLIDE_MS,
+        (lineEnd - lineStart) * 1000 - (n === 0 ? startDelay : 0)
+      )
+
+      duration = total - EXIT_MS
+
+      wordMs = clamp(
+        (total * REVEAL_SHARE - LEAD_MS - WORD_FADE_MS) / Math.max(i - 1, 1),
+        50,
+        400
+      )
     }
+
+    return { rows, tone, count: i, duration, wordMs }
   })
 }
 
@@ -121,6 +190,8 @@ function RevealStory({
   lines,
   tone,
   image,
+  timing,
+  clock,
   originRef,
   returnFocusRef,
   onCoveredChange,
@@ -135,13 +206,25 @@ function RevealStory({
   const [playing, setPlaying] = useState(false)
   const [index, setIndex] = useState(0)
   const [exiting, setExiting] = useState(false)
+  const [lit, setLit] = useState(0)
+  const [stalled, setStalled] = useState(false)
   const [origin, setOrigin] = useState<Origin>({
     zone: { top: 0, right: 0, bottom: 0, left: 0 },
     photo: 'none',
   })
 
-  const slides = useMemo(() => buildSlides(lines), [lines])
+  const slides = useMemo(
+    () =>
+      buildSlides(
+        lines,
+        timing,
+        prefersReducedMotion() ? 0 : START_DELAY_MS
+      ),
+    [lines, timing]
+  )
   const last = slides.length - 1
+
+  const synced = Boolean(timing && clock) && !stalled
 
   const mountedRef = useRef(false)
   const onOpenChangeRef = useRef(onOpenChange)
@@ -202,6 +285,8 @@ function RevealStory({
 
       setOrigin(start)
       setIndex(0)
+      setLit(0)
+      setStalled(false)
       setExiting(false)
       setMounted(true)
       onCoveredChangeRef.current?.(true)
@@ -220,7 +305,7 @@ function RevealStory({
 
       const timer = window.setTimeout(
         () => setPlaying(true),
-        EXPAND_MS - 150
+        START_DELAY_MS
       )
 
       return () => {
@@ -281,7 +366,7 @@ function RevealStory({
   ======================================================= */
 
   useEffect(() => {
-    if (!playing) return
+    if (!playing || synced) return
 
     const slide = slides[index]
 
@@ -303,7 +388,80 @@ function RevealStory({
       window.clearTimeout(fade)
       window.clearTimeout(next)
     }
-  }, [playing, index, slides, last])
+  }, [playing, synced, index, slides, last])
+
+  /* =======================================================
+     AUDIO-SYNCED PLAYBACK
+  ======================================================= */
+
+  useEffect(() => {
+    if (!playing || !synced || !timing || !clock) return
+
+    const { cues, words } = timing
+    const began = performance.now()
+
+    let frame = 0
+    let shownIndex = -1
+    let shownLit = -1
+    let shownFade = false
+    let finished = false
+
+    const tick = () => {
+      const t = clock.getTime()
+
+      if (
+        t === 0 &&
+        !clock.isPlaying() &&
+        performance.now() - began > STALL_MS
+      ) {
+        setStalled(true)
+        return
+      }
+
+      if (clock.hasEnded() || t >= cues[last] - END_MARGIN_S) {
+        if (!finished) {
+          finished = true
+          onOpenChangeRef.current(false)
+        }
+        return
+      }
+
+      let n = 0
+      while (n < last && t >= cues[n]) n++
+
+      const spoken = words?.[n]
+      let count = 999
+
+      if (spoken) {
+        count = 0
+
+        while (
+          count < spoken.length &&
+          t >= spoken[count] - WORD_EARLY_MS / 1000
+        ) {
+          count++
+        }
+      }
+
+      const fade = t >= cues[n] - SYNC_EXIT_S
+
+      if (n !== shownIndex || count !== shownLit || fade !== shownFade) {
+        shownIndex = n
+        shownLit = count
+        shownFade = fade
+
+        setIndex(n)
+        setLit(count)
+        setExiting(fade)
+      }
+
+      frame = requestAnimationFrame(tick)
+    }
+
+    frame = requestAnimationFrame(tick)
+
+    return () => cancelAnimationFrame(frame)
+  }, [playing, synced, timing, clock, last])
 
   useEffect(() => {
     if (playing) stageRef.current?.focus({ preventScroll: true })
@@ -316,22 +474,31 @@ function RevealStory({
   const advance = useCallback(() => {
     if (!playing) return
 
-    setExiting(false)
-
     if (index >= last) {
       close()
       return
     }
 
+    if (synced && timing && clock) {
+      clock.seek(timing.cues[index])
+      return
+    }
+
+    setExiting(false)
     setIndex(index + 1)
-  }, [playing, index, last, close])
+  }, [playing, index, last, close, synced, timing, clock])
 
   const back = useCallback(() => {
     if (!playing || index === 0) return
 
+    if (synced && timing && clock) {
+      clock.seek(index === 1 ? 0 : timing.cues[index - 2])
+      return
+    }
+
     setExiting(false)
     setIndex(index - 1)
-  }, [playing, index])
+  }, [playing, index, synced, timing, clock])
 
   useEffect(() => {
     if (!mounted) return
@@ -418,6 +585,7 @@ function RevealStory({
         className={styles.veil}
         style={veilStyle}
       >
+
         <div
           className={cn(styles.photo, !image && styles.plain)}
           style={photoStyle}
@@ -509,6 +677,8 @@ function RevealStory({
               key={index}
               className={styles.slide}
               data-exiting={exiting}
+              data-synced={synced}
+              style={{ '--word-ms': `${slide.wordMs}ms` } as CSSProperties}
             >
               <p
                 className={cn(
@@ -523,7 +693,15 @@ function RevealStory({
                       <Fragment key={wordIndex}>
                         <span
                           className={styles.word}
-                          style={{ '--i': word.i } as CSSProperties}
+                          data-lit={synced ? word.i < lit : undefined}
+                          style={
+                            {
+                              '--i': word.i,
+                              ...(word.at !== undefined && {
+                                '--at': `${word.at}ms`,
+                              }),
+                            } as CSSProperties
+                          }
                         >
                           {word.text}
                         </span>

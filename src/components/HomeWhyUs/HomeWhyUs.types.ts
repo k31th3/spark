@@ -1,5 +1,8 @@
 import type { HTMLAttributes } from 'react'
-import type { RevealCardLine } from '@/components/RevealCard/RevealCard.types'
+import type {
+  RevealCardLine,
+  RevealCardTiming,
+} from '@/components/RevealCard/RevealCard.types'
 
 /* =========================================================
    TEXT LINES (SAME AS THE REVEAL CARD)
@@ -18,6 +21,10 @@ export type HomeWhyUsItem = {
 
   image?: string
   imageAlt?: string
+
+  audio?: string | string[]
+
+  timing?: RevealCardTiming
 }
 
 /* =========================================================

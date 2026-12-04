@@ -238,8 +238,8 @@
 .slide {
   @apply max-w-5xl;
 
-  animation: slideIn 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  transition: opacity 320ms ease;
+  animation: slideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: opacity 200ms ease;
 }
 
 .slide[data-exiting='true'] {
@@ -274,16 +274,32 @@
   @apply text-fuchsia-300;
 }
 
+/* =========================================================
+   WORDS
+========================================================= */
+
 .word {
   opacity: 0.14;
   animation: wordIn 300ms ease forwards;
-  animation-delay: calc(var(--i) * var(--word-ms) + var(--lead));
+  animation-delay: var(
+    --at,
+    calc(var(--i) * var(--word-ms) + var(--lead))
+  );
 }
 
 @keyframes wordIn {
   to {
     opacity: 1;
   }
+}
+
+.slide[data-synced='true'] .word {
+  animation: none;
+  transition: opacity 180ms ease;
+}
+
+.slide[data-synced='true'] .word[data-lit='true'] {
+  opacity: 1;
 }
 
 .sr {
@@ -311,9 +327,11 @@
     animation: none;
   }
 
-  .word {
+  .word,
+  .slide[data-synced='true'] .word {
     opacity: 1;
     animation: none;
+    transition: none;
   }
 
   .segment[data-state='active'] .fill {

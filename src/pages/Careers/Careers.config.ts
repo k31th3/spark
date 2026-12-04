@@ -145,7 +145,6 @@ export const JOBS: Job[] = [
     category: 'Design',
     type: 'Part time',
     location: 'Makati City, Philippines',
-    salary: '₱60,000 - ₱100,000',
     description:
       'Create intuitive and beautiful designs that deliver exceptional user experiences.',
   },
@@ -155,7 +154,6 @@ export const JOBS: Job[] = [
     category: 'Development',
     type: 'Full time',
     location: 'Makati City, Philippines',
-    salary: '₱120,000 - ₱145,000',
     description:
       'Build and ship features across the whole stack, from interface to database.',
   },

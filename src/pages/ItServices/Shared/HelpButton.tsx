@@ -10,7 +10,7 @@ interface Props {
 function HelpButton({ className = "", primary = "dark" }: Props) {
     return (
         <div className={`flex flex-wrap gap-3 ${className}`}>
-            <LinkButton to="/services" variant={primary} size="hero" glow={primary === "dark"} roll arrow>
+            <LinkButton to="/contact-us" variant={primary} size="hero" glow={primary === "dark"} roll arrow>
                 Explore Services
             </LinkButton>
 

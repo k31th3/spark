@@ -10,6 +10,12 @@ import type { HomeServiceItem } from "@/components/HomeServices/HomeServices.typ
 
 import HomeWhyUs from "@/components/HomeWhyUs/HomeWhyUs";
 import type { HomeWhyUsItem } from "@/components/HomeWhyUs/HomeWhyUs.types";
+import {
+	HUMAN_TIMING,
+	TEXT_BEFORE_GOOGLE_TIMING,
+	MORE_THAN_MAINTENANCE_TIMING,
+	KEEP_IT_SIMPLE_TIMING,
+} from "@/components/HomeWhyUs/whyUs.timings";
 
 import HomeFAQ from "@/components/HomeFaq/HomeFaq";
 import type { HomeFAQItem } from "@/components/HomeFaq/HomeFaq.types";
@@ -17,7 +23,9 @@ import type { HomeFAQItem } from "@/components/HomeFaq/HomeFaq.types";
 import {
 	SitAnimation, Cahel, Logo, WebDevelopment, ItServices, Hardware, Cloud, SystemIntegration,
 	SupportMaintenance, Ubas, QSystem, AboutVideo, TextBeforeGoogle, Human, WeKeepItSimple,
-	MoreThanMaintenance, FaqImg
+	MoreThanMaintenance, FaqImg, TextBeforeGoogleAudio,
+	MoreThanMaintenanceAudio, WeKeepItSimpleAudio,
+	HumanAudio,
 } from "@/assets";
 
 
@@ -157,6 +165,8 @@ const WHY_US: { items: HomeWhyUsItem[] } = {
 			id: "speak-human",
 			title: "We Speak Human.",
 			image: Human,
+			audio: HumanAudio,
+			timing: HUMAN_TIMING,
 			lines: [
 				{ text: "Technology should feel like talking to your smartest friend…\n…not reading an instruction manual.", tone: "strong" },
 				"If you don't know what RAM, DNS, VLAN, or RAID means...",
@@ -173,6 +183,8 @@ const WHY_US: { items: HomeWhyUsItem[] } = {
 			id: "text-before-google",
 			title: "We're Who You'll Text Before You Google.",
 			image: TextBeforeGoogle,
+			audio: TextBeforeGoogleAudio,
+			timing: TEXT_BEFORE_GOOGLE_TIMING,
 			lines: [
 				{ text: "The people who get excited about your next move…\nand remind you to back up your files because... let's be honest...\nyou probably forgot.", tone: "strong" },
 				"We're not here to make technology less scary.",
@@ -184,6 +196,8 @@ const WHY_US: { items: HomeWhyUsItem[] } = {
 			id: "more-than-maintenance",
 			title: "More Than Maintenance",
 			image: MoreThanMaintenance,
+			audio: MoreThanMaintenanceAudio,
+			timing: MORE_THAN_MAINTENANCE_TIMING,
 			lines: [
 				"We weren't built to be a silent supplier.",
 				"You deserve more than hearing from us only when something breaks.",
@@ -198,6 +212,8 @@ const WHY_US: { items: HomeWhyUsItem[] } = {
 			id: "keep-it-simple",
 			title: "We Keep It Simple.",
 			image: WeKeepItSimple,
+			audio: WeKeepItSimpleAudio,
+			timing: KEEP_IT_SIMPLE_TIMING,
 			lines: [
 				"Technology doesn't have to be complicated.",
 				"People do a pretty good job of that already.",
