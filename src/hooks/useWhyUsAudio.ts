@@ -8,10 +8,17 @@ import type { RevealCardClock } from '@/components/RevealCard/RevealCard.types'
 
 const MUSIC_VOLUME = 0.15
 
+const MUSIC_FADE_S = 3
+
+type PlayOptions = {
+  fadeOutAtEnd?: boolean
+}
+
 export function useWhyUsAudio() {
   const musicRef = useRef<HTMLAudioElement | null>(null)
   const voiceRef = useRef<HTMLAudioElement | null>(null)
   const warmRef = useRef<Map<string, HTMLAudioElement>>(new Map())
+  const fadeRef = useRef(0)
 
   const runRef = useRef(0)
 
@@ -44,11 +51,14 @@ export function useWhyUsAudio() {
   )
 
   const play = useCallback(
-    (audio: string | string[]) => {
+    (audio: string | string[], { fadeOutAtEnd = false }: PlayOptions = {}) => {
       const sources = Array.isArray(audio) ? audio : [audio]
       const run = ++runRef.current
 
+      cancelAnimationFrame(fadeRef.current)
+
       const music = getMusic()
+      music.volume = MUSIC_VOLUME
 
       if (!voiceRef.current) {
         voiceRef.current = new Audio()
@@ -61,10 +71,7 @@ export function useWhyUsAudio() {
       const next = () => {
         if (run !== runRef.current) return
 
-        if (index >= sources.length) {
-          music.pause()
-          return
-        }
+        if (index >= sources.length) return
 
         voice.src = sources[index++]
         void voice.play().catch(() => {})
@@ -75,12 +82,30 @@ export function useWhyUsAudio() {
 
       void music.play().catch(() => {})
       next()
+
+      if (fadeOutAtEnd) {
+        const fade = () => {
+          if (run !== runRef.current) return
+
+          const remaining = voice.duration - voice.currentTime
+
+          if (Number.isFinite(remaining)) {
+            music.volume =
+              MUSIC_VOLUME * Math.min(1, Math.max(0, remaining / MUSIC_FADE_S))
+          }
+
+          fadeRef.current = requestAnimationFrame(fade)
+        }
+
+        fadeRef.current = requestAnimationFrame(fade)
+      }
     },
     [getMusic]
   )
 
   const stop = useCallback(() => {
     runRef.current += 1
+    cancelAnimationFrame(fadeRef.current)
     voiceRef.current?.pause()
     musicRef.current?.pause()
   }, [])

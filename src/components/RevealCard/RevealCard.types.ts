@@ -45,6 +45,12 @@ export type RevealCardProps = {
 
   clock?: RevealCardClock
 
+  onNext?: () => void
+
+  nextTitle?: string
+
+  handoff?: boolean
+
   tone?: 'violet' | 'sunset'
 
   open: boolean

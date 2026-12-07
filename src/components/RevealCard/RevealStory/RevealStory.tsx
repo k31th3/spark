@@ -36,9 +36,9 @@ const HOLD_PER_WORD = 35
 
 const UNCOVER_LEAD_MS = 200
 
-const START_DELAY_MS = EXPAND_MS - 150
+const START_DELAY_MS = EXPAND_MS - 250
 
-const WORD_EARLY_MS = 50
+const WORD_EARLY_MS = 90
 
 const SYNC_EXIT_S = 0.2
 
@@ -104,11 +104,22 @@ type RevealStoryProps = {
 
   clock?: RevealCardClock
 
+  onNext?: () => void
+
+  nextTitle?: string
+
+  handoff?: boolean
+
   originRef: RefObject<HTMLElement | null>
 
   returnFocusRef: RefObject<HTMLElement | null>
 
   onCoveredChange?: (covered: boolean) => void
+}
+
+const FULL_ORIGIN: Origin = {
+  zone: { top: 0, right: 0, bottom: 0, left: 0 },
+  photo: 'none',
 }
 
 /* =========================================================
@@ -192,6 +203,9 @@ function RevealStory({
   image,
   timing,
   clock,
+  onNext,
+  nextTitle,
+  handoff,
   originRef,
   returnFocusRef,
   onCoveredChange,
@@ -200,6 +214,7 @@ function RevealStory({
 
   const stageRef = useRef<HTMLDivElement>(null)
   const skipRef = useRef<HTMLButtonElement>(null)
+  const nextRef = useRef<HTMLButtonElement>(null)
 
   const [mounted, setMounted] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -229,14 +244,25 @@ function RevealStory({
   const mountedRef = useRef(false)
   const onOpenChangeRef = useRef(onOpenChange)
   const onCoveredChangeRef = useRef(onCoveredChange)
+  const onNextRef = useRef(onNext)
+  const handoffRef = useRef(handoff)
+  const lenisRef = useRef(lenis)
 
   useEffect(() => {
     mountedRef.current = mounted
     onOpenChangeRef.current = onOpenChange
     onCoveredChangeRef.current = onCoveredChange
+    onNextRef.current = onNext
+    handoffRef.current = handoff
+    lenisRef.current = lenis
   })
 
   const close = useCallback(() => onOpenChangeRef.current(false), [])
+
+  const finishStory = useCallback(() => {
+    if (onNextRef.current) onNextRef.current()
+    else onOpenChangeRef.current(false)
+  }, [])
 
   const measure = useCallback((): Origin | null => {
     const element = originRef.current
@@ -279,7 +305,9 @@ function RevealStory({
 
   useEffect(() => {
     if (open) {
-      const start = measure()
+      const chained = handoffRef.current
+
+      const start = chained ? FULL_ORIGIN : measure()
 
       if (!start) return
 
@@ -295,6 +323,17 @@ function RevealStory({
         setExpanded(true)
         setPlaying(true)
         return
+      }
+
+      if (chained) {
+        setExpanded(true)
+
+        const timer = window.setTimeout(
+          () => setPlaying(true),
+          START_DELAY_MS
+        )
+
+        return () => window.clearTimeout(timer)
       }
 
       let second = 0
@@ -319,6 +358,13 @@ function RevealStory({
 
     setPlaying(false)
 
+    if (handoffRef.current) {
+      setExpanded(false)
+      setMounted(false)
+      onCoveredChangeRef.current?.(false)
+      return
+    }
+
     const finish = () => {
       setMounted(false)
       onCoveredChangeRef.current?.(false)
@@ -329,6 +375,23 @@ function RevealStory({
       setExpanded(false)
       finish()
       return
+    }
+
+    const target = originRef.current
+
+    if (target) {
+      const rect = target.getBoundingClientRect()
+
+      if (
+        rect.bottom < 0 ||
+        rect.top > document.documentElement.clientHeight
+      ) {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(target, { immediate: true, force: true })
+        } else {
+          target.scrollIntoView({ block: 'center' })
+        }
+      }
     }
 
     const end = measure()
@@ -349,7 +412,7 @@ function RevealStory({
       window.clearTimeout(uncover)
       window.clearTimeout(done)
     }
-  }, [open, measure, returnFocusRef])
+  }, [open, measure, returnFocusRef, originRef])
 
   useScrollLock(mounted)
 
@@ -376,7 +439,7 @@ function RevealStory({
 
     const next = window.setTimeout(() => {
       if (index >= last) {
-        onOpenChangeRef.current(false)
+        finishStory()
         return
       }
 
@@ -388,7 +451,7 @@ function RevealStory({
       window.clearTimeout(fade)
       window.clearTimeout(next)
     }
-  }, [playing, synced, index, slides, last])
+  }, [playing, synced, index, slides, last, finishStory])
 
   /* =======================================================
      AUDIO-SYNCED PLAYBACK
@@ -421,7 +484,7 @@ function RevealStory({
       if (clock.hasEnded() || t >= cues[last] - END_MARGIN_S) {
         if (!finished) {
           finished = true
-          onOpenChangeRef.current(false)
+          finishStory()
         }
         return
       }
@@ -461,7 +524,7 @@ function RevealStory({
     frame = requestAnimationFrame(tick)
 
     return () => cancelAnimationFrame(frame)
-  }, [playing, synced, timing, clock, last])
+  }, [playing, synced, timing, clock, last, finishStory])
 
   useEffect(() => {
     if (playing) stageRef.current?.focus({ preventScroll: true })
@@ -475,7 +538,7 @@ function RevealStory({
     if (!playing) return
 
     if (index >= last) {
-      close()
+      finishStory()
       return
     }
 
@@ -486,7 +549,7 @@ function RevealStory({
 
     setExiting(false)
     setIndex(index + 1)
-  }, [playing, index, last, close, synced, timing, clock])
+  }, [playing, index, last, finishStory, synced, timing, clock])
 
   const back = useCallback(() => {
     if (!playing || index === 0) return
@@ -523,12 +586,18 @@ function RevealStory({
       if (event.key === 'Tab') {
         event.preventDefault()
 
-        const target =
-          document.activeElement === skipRef.current
-            ? stageRef.current
-            : skipRef.current
+        const stops = (
+          [stageRef.current, nextRef.current, skipRef.current] as Array<
+            HTMLElement | null
+          >
+        ).filter((el): el is HTMLElement => el !== null)
 
-        target?.focus({ preventScroll: true })
+        const at = stops.indexOf(document.activeElement as HTMLElement)
+        const step = event.shiftKey ? -1 : 1
+
+        stops[(at + step + stops.length) % stops.length]?.focus({
+          preventScroll: true,
+        })
       }
     }
 
@@ -540,6 +609,11 @@ function RevealStory({
   const handleSkip = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
     close()
+  }
+
+  const handleNext = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
+    onNext?.()
   }
 
   /* =======================================================
@@ -622,7 +696,9 @@ function RevealStory({
         tabIndex={-1}
         data-visible={playing}
         data-lenis-prevent
-        data-cursor-label={index >= last ? 'Done' : 'Next'}
+        data-cursor-label={
+          index >= last ? (onNext ? 'Next card' : 'Done') : 'Next'
+        }
         onClick={advance}
         className={styles.stage}
         style={
@@ -659,15 +735,29 @@ function RevealStory({
               ({title})
             </span>
 
-            <button
-              ref={skipRef}
-              type="button"
-              aria-label="Skip story and close"
-              onClick={handleSkip}
-              className={styles.skip}
-            >
-              Close
-            </button>
+            <div className={styles.actions}>
+              <button
+                ref={skipRef}
+                type="button"
+                aria-label="Close story"
+                onClick={handleSkip}
+                className={styles.close}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -717,6 +807,35 @@ function RevealStory({
             </div>
           )}
         </div>
+
+        {/* ===== NEXT CARD (bottom right) ===== */}
+
+        {onNext && (
+          <div className={styles.bottom}>
+            <button
+              ref={nextRef}
+              type="button"
+              aria-label={nextTitle ? `Next card: ${nextTitle}` : 'Next card'}
+              onClick={handleNext}
+              className={styles.next}
+            >
+              Next
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        )}
 
         <div className={styles.sr}>
           {lines.map((line, i) => (

@@ -18,10 +18,30 @@ function HomeWhyUs({
   ...props
 }: HomeWhyUsProps) {
   const [openId, setOpenId] = useState<string | null>(null)
+
+  const [handoff, setHandoff] = useState(false)
+
   const { play, stop, preload, clock } = useWhyUsAudio()
 
+  const lastIndex = items.length - 1
+
+  const startCard = (index: number, chained: boolean) => {
+    const item = items[index]
+
+    if (!item) return
+
+    setHandoff(chained)
+    setOpenId(item.id)
+
+    if (item.audio) play(item.audio, { fadeOutAtEnd: index === lastIndex })
+    else stop()
+  }
+
   const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-    if (event.key === 'Escape') setOpenId(null)
+    if (event.key !== 'Escape') return
+
+    setHandoff(false)
+    setOpenId(null)
   }
 
   useEffect(() => {
@@ -120,18 +140,23 @@ function HomeWhyUs({
                   tone={index % 2 === 0 ? 'violet' : 'sunset'}
                   open={openId === item.id}
                   onOpenChange={(next) => {
-                    setOpenId((current) =>
-                      next ? item.id : current === item.id ? null : current
-                    )
-
-                    /* Must run inside the click handler: browsers
-                       (iOS especially) only allow sound that starts
-                       from a user gesture. */
                     if (next) {
-                      if (item.audio) play(item.audio)
-                      else stop()
+                      startCard(index, false)
+                      return
                     }
+
+                    setHandoff(false)
+                    setOpenId((current) =>
+                      current === item.id ? null : current
+                    )
                   }}
+                  onNext={
+                    index < lastIndex
+                      ? () => startCard(index + 1, true)
+                      : undefined
+                  }
+                  nextTitle={items[index + 1]?.title}
+                  handoff={handoff}
                 />
               </Reveal>
             </li>

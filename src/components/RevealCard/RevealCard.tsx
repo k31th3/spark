@@ -24,6 +24,9 @@ function RevealCard({
   imageAlt = '',
   timing,
   clock,
+  onNext,
+  nextTitle,
+  handoff,
   tone = 'violet',
   open,
   onOpenChange,
@@ -113,6 +116,9 @@ function RevealCard({
         lines={lines}
         timing={timing}
         clock={clock}
+        onNext={onNext}
+        nextTitle={nextTitle}
+        handoff={handoff}
         tone={tone}
         image={image}
         originRef={cardRef}
