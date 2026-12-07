@@ -11,4 +11,4 @@ export { default as MoreThanMaintenanceAudio } from "./card-3.mp3";
 export { default as WeKeepItSimpleAudio } from "./card-4.mp3";
 
 // shared background music
-export { default as WhyUsMusic } from "./afterglow-lounge.mp3";
+export { default as WhyUsMusic } from "./Afterglow-Lounge.mp3";
