@@ -72,7 +72,13 @@
 .photo {
   @apply relative overflow-hidden rounded-3xl bg-neutral-100;
 
-  min-height: 26rem;
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 48rem) {
+  .photo {
+    aspect-ratio: 1 / 1;
+  }
 }
 
 .layer {

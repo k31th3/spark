@@ -1,8 +1,9 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
+import ScrollReset from "@/components/ScrollReset/ScrollReset";
 
 import { Navigation, IconGradient,
-         ScrollToTop, Footer } from "@/components";
+         ScrollToTop, Footer, PageTransition } from "@/components";
 
 /* ===== CTA SECTION: IMPORTED BY PATH TO AVOID A CIRCULAR IMPORT WITH "@/components" ===== */
 import CtaSection from "@/components/Footer/CtaSection";
@@ -16,7 +17,7 @@ import FooterReveal from "@/components/FooterReveal/FooterReveal";
 import useOnlineStatus from "@/hooks/useOnlineStatus";
 import NoInternet from "@/pages/NoInternet";
 
-import { SuspenseLoader, DefaultQueryWrapper } from "./";
+import { DefaultQueryWrapper } from "./";
 
 import { Pages } from "./Pages";
 
@@ -50,46 +51,58 @@ function AppRoutes() {
     }
 
     return (
-        <SuspenseLoader>
+        <>
+            {/* ===== PAGE TRANSITION: OUTSIDE <Routes> SO IT ALSO PLAYS ON THE 404 PAGE ===== */}
+            <PageTransition />
+            <ScrollReset />
 
-            <Routes>
-                <Route
-                    element={
-                        <>
-                            <IconGradient />
-                            <ScrollToTop />
-                            <div>
-                                {/* Navigation renders its own header, floating dock and mobile panel */}
-                                <Navigation />
+            {/* Safety net for lazy routes outside the layout (PageNotFound) */}
+            <Suspense fallback={null}>
 
-                                {/* ===== PAGE CONTENT (ENDING WITH THE CTA) ON TOP, FOOTER REVEALED UNDERNEATH ===== */}
+                <Routes>
+                    <Route
+                        element={
+                            <>
+                                <IconGradient />
+                                <ScrollToTop />
+                                <div>
+                                    {/* Navigation renders its own header, floating dock and mobile panel */}
+                                    <Navigation />
 
-                                <FooterReveal
-                                    rounded={false}
-                                    footer={<Footer />}
-                                >
-                                    <main className={isHome ? undefined : "pt-20 md:pt-40"}>
-                                        <DefaultQueryWrapper />
+                                    {/* ===== PAGE CONTENT (ENDING WITH THE CTA) ON TOP, FOOTER REVEALED UNDERNEATH ===== */}
 
-                                        {/* ===== CTA: LAST SECTION OF EVERY PAGE ===== */}
-                                        <CtaSection cta={cta} />
-                                    </main>
-                                </FooterReveal>
-                            </div>
-                        </>
-                    }>
+                                    <FooterReveal
+                                        rounded={false}
+                                        footer={<Footer />}
+                                    >
+                                        <main className={isHome ? undefined : "pt-20 md:pt-40"}>
 
-                    {Pages.map(({ path, element }) => (
-                        <Route key={path} path={path} element={element} />
-                    ))}
+                                            {/* Only the page area suspends, so nav + footer stay mounted */}
+                                            <Suspense fallback={<div className="min-h-screen" />}>
+                                                <DefaultQueryWrapper />
+                                            </Suspense>
 
-                </Route>
+                                            {/* ===== CTA: LAST SECTION OF EVERY PAGE ===== */}
+                                            <CtaSection cta={cta} />
+                                        </main>
+                                    </FooterReveal>
+                                </div>
+                            </>
+                        }>
 
-                {/* Outside the layout */}
-                <Route path="*" element={<PageNotFound />} />
+                        {Pages.map(({ path, element }) => (
+                            <Route key={path} path={path} element={element} />
+                        ))}
 
-            </Routes>
-        </SuspenseLoader>
+                    </Route>
+
+                    {/* Outside the layout */}
+                    <Route path="*" element={<PageNotFound />} />
+
+                </Routes>
+
+            </Suspense>
+        </>
     );
 
 }

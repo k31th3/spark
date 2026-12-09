@@ -9,7 +9,7 @@ const buttons = [
         label: "Let's Talk Integration",
         variant: "gradient" as const,
         icon: FiArrowRight,
-        iconVariant: "light",
+        iconVariant: "light" as const,
         className: "gap-1 justify-center",
         href: `mailto:${import.meta.env.VITE_CONTACT_EMAIL}`
     },

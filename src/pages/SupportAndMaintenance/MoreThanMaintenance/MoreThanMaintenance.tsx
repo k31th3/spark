@@ -66,33 +66,43 @@ function MoreThanMaintenance() {
     return (
         <Section spacing="none" className={styles.section}>
             <Wrapper.Body className={styles.container}>
-                <Reveal variant="slide">
-                    <Grid.VStack gap={12}>
+                <Grid.VStack gap={12}>
 
-                        {/* ===== HEADER ===== */}
-                        <Grid cols={{ base: 12 }} gap={8}>
-                            <Grid.Item span={{ base: 12, md: 8 }}>
-                                <Grid.VStack gap={6}>
+                    {/* ===== HEADER ===== */}
+                    <Grid cols={{ base: 12 }} gap={8}>
+                        <Grid.Item span={{ base: 12, md: 8 }}>
+                            <Grid.VStack gap={6}>
+                                <Reveal variant="fade">
                                     <SectionLabel>More Than Maintenance</SectionLabel>
+                                </Reveal>
+
+                                <Reveal variant="slide" delay={100}>
                                     <h2 className={styles.title}>
                                         We Weren't Built<br />to Be a Silent Supplier
                                     </h2>
+                                </Reveal>
+
+                                <Reveal variant="slide" delay={200}>
                                     <Text variant="body" color="muted" className={styles.lead}>
                                         You deserve more than hearing from us only when something breaks.
                                         We stay involved, communicate clearly, and help you make better
                                         decisions about your technology.
                                     </Text>
-                                </Grid.VStack>
-                            </Grid.Item>
+                                </Reveal>
+                            </Grid.VStack>
+                        </Grid.Item>
 
-                            <Grid.Item span={{ base: 12, md: 4 }} className={styles.action}>
+                        <Grid.Item span={{ base: 12, md: 4 }} className={styles.action}>
+                            <Reveal variant="fade" delay={300}>
                                 <LinkButton to="/#about" variant="dark" size="hero" glow roll>
                                     Learn More About Us
                                 </LinkButton>
-                            </Grid.Item>
-                        </Grid>
+                            </Reveal>
+                        </Grid.Item>
+                    </Grid>
 
-                        <Grid.VStack gap={0}>
+                    <Grid.VStack gap={0}>
+                        <Reveal variant="slide">
                             <Grid cols={{ base: 1, md: 2 }} gap={0}>
                                 <Grid.Item className={styles.statusCard}>
                                     <Grid.VStack justify="between" gap={8} className={styles.statusInner}>
@@ -123,19 +133,21 @@ function MoreThanMaintenance() {
                                         className={styles.photoImage} />
                                 </Grid.Item>
                             </Grid>
+                        </Reveal>
 
-                            {/* ===== CHECKS ===== */}
-                            <div className={styles.checks}>
-                                {checks.map(item => (
-                                    <Grid.HStack key={item} gap={4} align="center">
+                        {/* ===== CHECKS ===== */}
+                        <div className={styles.checks}>
+                            {checks.map((item, index) => (
+                                <Reveal key={item} variant="slide" delay={index * 100}>
+                                    <Grid.HStack gap={4} align="center">
                                         <IconTile icon={LuCheck} tone="green" />
                                         <span className={styles.check}>{item}</span>
                                     </Grid.HStack>
-                                ))}
-                            </div>
-                        </Grid.VStack>
+                                </Reveal>
+                            ))}
+                        </div>
                     </Grid.VStack>
-                </Reveal>
+                </Grid.VStack>
             </Wrapper.Body>
         </Section>
     );

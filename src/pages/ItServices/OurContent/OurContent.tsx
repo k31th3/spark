@@ -13,33 +13,46 @@ const steps = [
 function OurContent() {
     return (
         <Section spacing="none" className={SECTION}>
-<Wrapper.Body className={CONTAINER}>
-<Reveal variant="slide">
-<div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
+            <Wrapper.Body className={CONTAINER}>
+                <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
 
-            <div className="vstack gap-5">
-                <SectionLabel>Our Approach</SectionLabel>
-                <h2 className={SECTION_TITLE}>A Proven Approach, Real Results</h2>
-                <Text variant="body" color="muted" className="max-w-sm">
-                    We follow a simple but effective process to deliver IT services that
-                    create long-term impact.
-                </Text>
-                <HelpButton className="pt-2" />
-            </div>
+                    <div className="vstack items-start gap-5">
+                        <Reveal variant="fade">
+                            <SectionLabel>Our Approach</SectionLabel>
+                        </Reveal>
 
-            <ol className="grid grid-cols-2 gap-x-6 gap-y-10">
-                {steps.map(({ title, description, icon }) => (
-                    <li key={title} className="vstack items-center gap-2 text-center">
-                        <IconTile icon={icon} />
-                        <h3 className={SMALL_TITLE}>{title}</h3>
-                        <Text variant="label" color="muted" className="max-w-[180px] text-xs">{description}</Text>
-                    </li>
-                ))}
-            </ol>
-        </div>
-</Reveal>
-</Wrapper.Body>
-</Section>
+                        <Reveal variant="slide" delay={100}>
+                            <h2 className={SECTION_TITLE}>A Proven Approach, Real Results</h2>
+                        </Reveal>
+
+                        <Reveal variant="slide" delay={200}>
+                            <Text variant="body" color="muted" className="max-w-sm">
+                                We follow a simple but effective process to deliver IT services that
+                                create long-term impact.
+                            </Text>
+                        </Reveal>
+
+                        <Reveal variant="fade" delay={300}>
+                            <HelpButton className="pt-2" />
+                        </Reveal>
+                    </div>
+
+                    <ol className="grid grid-cols-2 gap-x-6 gap-y-10">
+                        {steps.map(({ title, description, icon }, index) => (
+                            <li key={title}>
+                                <Reveal variant="slide" delay={150 + index * 100}>
+                                    <div className="vstack items-center gap-2 text-center">
+                                        <IconTile icon={icon} />
+                                        <h3 className={SMALL_TITLE}>{title}</h3>
+                                        <Text variant="label" color="muted" className="max-w-[180px] text-xs">{description}</Text>
+                                    </div>
+                                </Reveal>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </Wrapper.Body>
+        </Section>
     );
 }
 

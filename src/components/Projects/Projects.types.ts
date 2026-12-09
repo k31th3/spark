@@ -13,6 +13,7 @@ export type Project = {
   image: string
   imageAlt?: string
   href?: string
+  
 }
 
 /* =========================================================

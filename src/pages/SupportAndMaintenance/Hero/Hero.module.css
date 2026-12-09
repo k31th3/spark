@@ -22,7 +22,7 @@
 }
 
 .scrollHint {
-  @apply inline-flex items-center gap-1 text-[11px] text-muted;
+  @apply inline-flex cursor-pointer items-center gap-1 text-[11px] text-muted transition-colors hover:text-foreground;
 }
 
 /* =========================================================
@@ -34,7 +34,7 @@
 }
 
 .title {
-  @apply font-medium text-foreground;
+  @apply mx-auto font-medium text-foreground;
 
   max-width: 9em;
   font-size: clamp(3rem, 9vw, 6rem);
@@ -44,7 +44,7 @@
 }
 
 .subtitle {
-  @apply max-w-2xl;
+  @apply mx-auto max-w-2xl;
 }
 
 @media (min-width: 40rem) {
@@ -59,7 +59,7 @@
 ========================================================= */
 
 .graphic {
-  @apply w-full max-w-4xl;
+  @apply mx-auto w-full max-w-4xl;
 }
 
 .graphicImage {

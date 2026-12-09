@@ -19,7 +19,7 @@
 }
 
 .lead {
-  @apply max-w-2xl;
+  @apply mx-auto max-w-2xl;
 }
 
 .stats {

@@ -19,7 +19,7 @@
 }
 
 .lead {
-  @apply max-w-2xl opacity-60;
+  @apply mx-auto max-w-2xl opacity-60;
 }
 
 .stats {

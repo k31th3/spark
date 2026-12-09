@@ -10,6 +10,7 @@ import { registerSW } from "virtual:pwa-register";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
 
+
 let refreshing = false;
 const firstLoad = !navigator.serviceWorker?.controller;
 
@@ -28,6 +29,8 @@ const updateSW = registerSW({
         console.log("App is ready for offline use.");
     }
 });
+
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 createRoot(document.getElementById("root")).render(
     <HelmetProvider>

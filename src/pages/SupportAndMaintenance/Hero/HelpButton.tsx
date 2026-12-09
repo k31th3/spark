@@ -9,7 +9,7 @@ const buttons = [
         label: "Get Support",
         variant: "gradient" as const,
         icon: FiArrowRight,
-        iconVariant: "light",
+        iconVariant: "light" as const,
         className: "gap-1 justify-center"
     },
     {

@@ -1,0 +1,31 @@
+@reference "../../index.css";
+
+.overlay {
+    @apply pointer-events-none fixed inset-0 z-9998 grid place-items-center overflow-hidden;
+}
+
+.circle {
+    @apply aspect-square w-(--size) rounded-full will-change-[transform,opacity];
+    @apply [--size:120vw] [--end-scale:3.33] [--glow:violet];
+    @apply md:[--size:50vw] md:[--end-scale:2.8];
+
+    background: radial-gradient(circle, #fff 24%, var(--glow) 55%, transparent 70%);
+    animation: glow 0.5s ease-out forwards;
+}
+
+@keyframes glow {
+    from {
+        transform: translateY(100%) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(0) scale(var(--end-scale));
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .circle {
+        animation-duration: 0.01s;
+    }
+}

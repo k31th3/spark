@@ -57,9 +57,36 @@ const HERO = {
 ========================================================= */
 
 const PROJECTS: Project[] = [
-	{ id: "work-1", title: "Cahel", category: "Web design", year: "2026", image: Cahel, href: "/contact-us" },
-	{ id: "work-3", title: "Ubas", category: "Branding", year: "2025", image: Ubas, href: "/contact-us" },
-	{ id: "work-4", title: "QSystem", category: "Web design", year: "2025", image: QSystem, href: "/contact-us" },
+	{
+		id: "work-1",
+		title: "Cahel",
+		category: "Accounting",
+		year: "2024",
+		image: Cahel,
+		href: "/contact-us",
+		description:
+			"Simplify financial operations with an integrated system that manages accounting records, tracks investor contributions, monitors returns, and generates financial reports, all in one centralized platform.",
+	},
+	{
+		id: "work-3",
+		title: "Ubas",
+		category: "HR and Payroll",
+		year: "2026",
+		image: Ubas,
+		href: "/contact-us",
+		description:
+			"Smarter employee management, easier attendance tracking, and hassle-free leave and overtime requests.",
+	},
+	{
+		id: "work-4",
+		title: "QSystem",
+		category: "Customer Queue",
+		year: "2022",
+		image: QSystem,
+		href: "/contact-us",
+		description:
+			"Enhance customer flow through organized queue management, real-time monitoring, and efficient service processing for a smoother overall experience.",
+	},
 ];
 
 /* =========================================================
