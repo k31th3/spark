@@ -16,7 +16,7 @@
 }
 
 .scrollHint {
-  @apply inline-flex items-center gap-1 text-[11px] text-muted;
+  @apply inline-flex cursor-pointer items-center gap-1 text-[11px] text-muted transition-colors hover:text-foreground;
 }
 
 .heading {
@@ -32,7 +32,7 @@
 }
 
 .subtitle {
-  @apply max-w-md;
+  @apply mx-auto max-w-md;
 }
 
 @media (min-width: 40rem) {
@@ -47,15 +47,19 @@
 ========================================================= */
 
 .chips {
-  @apply flex-wrap;
+  @apply mx-auto max-w-2xl flex-wrap;
 }
 
 /* =========================================================
    SEARCH
 ========================================================= */
 
+.searchWrap {
+  @apply mx-auto w-full max-w-xl;
+}
+
 .search {
-  @apply flex w-full max-w-xl items-center rounded-xl bg-neutral-100 pl-4;
+  @apply flex w-full items-center rounded-xl bg-neutral-100 pl-4;   /* max-w-xl removed */
 
   transition: outline-color 150ms ease;
 }

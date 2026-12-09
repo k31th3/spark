@@ -20,26 +20,28 @@ function Policy() {
     return (
         <Section id="policy" spacing="none" className={styles.section}>
             <Wrapper.Body className={styles.container}>
-                <Reveal variant="slide">
-                    <div className={styles.content}>
-                        <Grid.VStack gap={8}>
+                <div className={styles.content}>
+                    <Grid.VStack gap={8}>
 
+                        <Reveal variant="fade">
                             <p className={styles.updated}>
                                 <LuCalendar size={20} aria-hidden="true" />
                                 Last updated: {LAST_UPDATED}
                             </p>
+                        </Reveal>
 
-                            {Contents.map(({ title, text }, index) => (
-                                <section key={title}>
+                        {Contents.map(({ title, text }, index) => (
+                            <Reveal key={title} variant="slide" delay={Math.min(index, 3) * 80}>
+                                <section>
                                     <Grid.VStack gap={3}>
                                         <h2 className={styles.title}>{index + 1}. {title}</h2>
                                         <Text variant="body" color="muted">{linkEmails(text)}</Text>
                                     </Grid.VStack>
                                 </section>
-                            ))}
-                        </Grid.VStack>
-                    </div>
-                </Reveal>
+                            </Reveal>
+                        ))}
+                    </Grid.VStack>
+                </div>
             </Wrapper.Body>
         </Section>
     );

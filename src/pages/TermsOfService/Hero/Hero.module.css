@@ -22,7 +22,7 @@
 }
 
 .scrollHint {
-  @apply inline-flex items-center gap-1 text-[11px] text-muted;
+  @apply inline-flex cursor-pointer items-center gap-1 text-[11px] text-muted transition-colors hover:text-foreground;
 }
 
 /* =========================================================
@@ -42,7 +42,7 @@
 }
 
 .subtitle {
-  @apply max-w-4xl;
+  @apply mx-auto max-w-4xl;
 }
 
 /* =========================================================

@@ -69,13 +69,15 @@ function Terms() {
                 <div className={styles.content}>
                     <Grid.VStack gap={14}>
 
-                        <p className={styles.updated}>
-                            <LuCalendar size={20} aria-hidden="true" />
-                            Last updated: {LAST_UPDATED}
-                        </p>
+                        <Reveal variant="fade">
+                            <p className={styles.updated}>
+                                <LuCalendar size={20} aria-hidden="true" />
+                                Last updated: {LAST_UPDATED}
+                            </p>
+                        </Reveal>
 
                         {Contents.map(({ title, description, email }, index) => (
-                            <Reveal key={title} variant="slide">
+                            <Reveal key={title} variant="slide" delay={Math.min(index, 3) * 80}>
                                 <section>
                                     <Grid.VStack gap={4}>
                                         <h2 className={styles.title}>{index + 1}. {title}</h2>

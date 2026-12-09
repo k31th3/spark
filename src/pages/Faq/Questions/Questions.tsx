@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { LuPlus } from "react-icons/lu";
 
-import { Grid, Section, Text, Wrapper } from "@/components";
+import { Grid, Reveal, Section, Text, Wrapper } from "@/components";
 
 import type { ClientQuestions } from "../clientQuestions";
 import { escapeRegExp, makeId } from "../Faq.helpers";
@@ -41,9 +41,10 @@ function Questions({ groups, open, onToggle, search }: Props) {
                     </div>
                 ) : (
                     <Grid.VStack gap={12}>
-                        {groups.map(group => (
-                            <section key={group.title}>
-                                <h2 className={styles.groupTitle}>{group.title}</h2>
+                        {groups.map((group, groupIndex) => (
+                            <Reveal key={group.title} variant="slide" delay={Math.min(groupIndex, 2) * 100}>
+                                <section>
+                                    <h2 className={styles.groupTitle}>{group.title}</h2>
 
                                 <div className={styles.list}>
                                     {group.frequently.map(item => {
@@ -102,10 +103,11 @@ function Questions({ groups, open, onToggle, search }: Props) {
                                             </div>
                                         );
                                     })}
-                                </div>
+                               </div>
                             </section>
-                        ))}
-                    </Grid.VStack>
+                        </Reveal>
+                    ))}
+                </Grid.VStack>
                 )}
             </Wrapper.Body>
         </Section>
