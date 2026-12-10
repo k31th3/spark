@@ -1,0 +1,21 @@
+.warp {
+    transform-origin: 50% 0;
+    animation: warp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards;
+}
+
+@keyframes warp {
+    from {
+        transform: perspective(1200px) translateY(3vh) rotateX(3deg) scale(1.03);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .warp {
+        animation: none;
+    }
+}

@@ -23,25 +23,20 @@ const buttons = [
     }
 ];
 
-function HelpButton() 
-{
+function HelpButton() {
     return (
         <Grid.HStack gap={2}>
-
-            {buttons.map(
-                ({ id, label, variant, icon, iconVariant, className, href }) => (
-                    <Button
-                        key={id}
-                        variant={variant}
-                        size="sm"
-                        onClick={() => window.location.href = href}
-                        className={className}>
-                        {label}
-                        <Icon icon={icon} size="sm" variant={iconVariant} />
-                    </Button>
-                )
-            )}
-
+            {buttons.map(({ id, label, variant, icon, iconVariant, className, href }) => (
+                <Button
+                    key={id}
+                    href={href}
+                    variant={variant}
+                    size="sm"
+                    className={className}>
+                    {label}
+                    <Icon icon={icon} size="sm" variant={iconVariant} />
+                </Button>
+            ))}
         </Grid.HStack>
     );
 }

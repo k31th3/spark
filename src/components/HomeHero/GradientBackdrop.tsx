@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from 'react'
+import { Component } from 'react'
 import type { ReactNode } from 'react'
 import { ShaderGradient, ShaderGradientCanvas } from '@shadergradient/react'
 
@@ -24,7 +24,7 @@ const GRADIENT_PROPS = {
   gizmoHelper: 'hide',
   grain: 'on',
   lightType: '3d',
-  pixelDensity: 1,
+  pixelDensity: 0.75,
   positionX: 0,
   positionY: 0.9,
   positionZ: -0.3,
@@ -47,7 +47,7 @@ const GRADIENT_PROPS = {
 } as const
 
 /* =========================================================
-   ERROR BOUNDARY (A WEBGL FAILURE MUST NOT BLANK THE PAGE)
+   ERROR BOUNDARY
 ========================================================= */
 
 class GradientBoundary extends Component<
@@ -74,38 +74,10 @@ class GradientBoundary extends Component<
 ========================================================= */
 
 function GradientBackdrop() {
-  const [ready, setReady] = useState(false)
-
-  /* The canvas waits for an idle moment so it never competes
-     with first paint. The cleanup cancels the pending call, so
-     StrictMode's mount, unmount, mount only creates one canvas */
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-
-    if (reduceMotion) return
-
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(() => setReady(true), {
-        timeout: 2000,
-      })
-
-      return () => window.cancelIdleCallback(id)
-    }
-
-    const timer = window.setTimeout(() => setReady(true), 400)
-
-    return () => window.clearTimeout(timer)
-  }, [])
-
-  if (!ready) return null
-
   return (
     <GradientBoundary>
       <ShaderGradientCanvas
-        pixelDensity={1}
+        pixelDensity={0.75}
         fov={45}
         style={{
           position: 'absolute',

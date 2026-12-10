@@ -10,7 +10,7 @@
     @apply md:[--size:50vw] md:[--end-scale:2.8];
 
     background: radial-gradient(circle, #fff 24%, var(--glow) 55%, transparent 70%);
-    animation: glow 0.5s ease-out forwards;
+    animation: glow 1.1s ease-out forwards;
 }
 
 @keyframes glow {

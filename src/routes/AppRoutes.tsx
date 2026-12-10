@@ -3,7 +3,8 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import ScrollReset from "@/components/ScrollReset/ScrollReset";
 
 import { Navigation, IconGradient,
-         ScrollToTop, Footer, PageTransition } from "@/components";
+         ScrollToTop, Footer, PageTransition,
+         PageWarp } from "@/components";
 
 /* ===== CTA SECTION: IMPORTED BY PATH TO AVOID A CIRCULAR IMPORT WITH "@/components" ===== */
 import CtaSection from "@/components/Footer/CtaSection";
@@ -79,7 +80,9 @@ function AppRoutes() {
 
                                             {/* Only the page area suspends, so nav + footer stay mounted */}
                                             <Suspense fallback={<div className="min-h-screen" />}>
-                                                <DefaultQueryWrapper />
+                                                <PageWarp>
+                                                    <DefaultQueryWrapper />
+                                                </PageWarp>
                                             </Suspense>
 
                                             {/* ===== CTA: LAST SECTION OF EVERY PAGE ===== */}

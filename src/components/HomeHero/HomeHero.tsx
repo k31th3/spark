@@ -1,6 +1,10 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLenis } from 'lenis/react'
 import { Button, Reveal, Roll, Section, Text, Wrapper } from '@/components'
+import {
+  isTransitionRunning,
+  subscribeTransition,
+} from '@/components/PageTransition/transitionState'
 import { cn } from '@/lib/utils'
 import styles from './HomeHero.module.css'
 import type { HomeHeroProps, HomeHeroVideo } from './HomeHero.types'
@@ -10,7 +14,8 @@ import type { HomeHeroProps, HomeHeroVideo } from './HomeHero.types'
    LAZY BACKDROP
 ========================================================= */
 
-const GradientBackdrop = lazy(() => import('./GradientBackdrop'))
+const loadBackdrop = () => import('./GradientBackdrop')
+const GradientBackdrop = lazy(loadBackdrop)
 
 
 /* =========================================================
@@ -18,7 +23,7 @@ const GradientBackdrop = lazy(() => import('./GradientBackdrop'))
 ========================================================= */
 
 const MINIFY_END = 0.8
-
+const BACKDROP_OFF_DELAY = 800
 
 /* =========================================================
    HELPERS
@@ -50,20 +55,32 @@ function HomeHeroMedia({ video }: { video: HomeHeroVideo }) {
 
     if (reduceMotion) return
 
+    let visible = false
+
+    const sync = () => {
+      if (visible && !isTransitionRunning()) {
+        void element.play().catch(() => {})
+      } else {
+        element.pause()
+      }
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          void element.play().catch(() => {})
-        } else {
-          element.pause()
-        }
+        visible = entry.isIntersecting
+        sync()
       },
       { threshold: 0.1 }
     )
 
     observer.observe(element)
 
-    return () => observer.disconnect()
+    const unsubscribe = subscribeTransition(sync)
+
+    return () => {
+      observer.disconnect()
+      unsubscribe()
+    }
   }, [])
 
   return (
@@ -75,10 +92,9 @@ function HomeHeroMedia({ video }: { video: HomeHeroVideo }) {
         height={325}
         poster={video.poster}
         muted
-        autoPlay
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
         tabIndex={-1}
         disablePictureInPicture
@@ -115,11 +131,37 @@ function HomeHero({
   const stageRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
 
+  const [backdropOn, setBackdropOn] = useState(false)
+
   const [firstWord, ...otherWords] = headline.split(' ')
   const lastWords = otherWords.join(' ')
 
   /* =======================================================
-     SCROLL-LINKED MINIFY + BACKDROP VISIBILITY TOGGLE
+     PREFETCH THE SHADER CHUNK
+  ======================================================= */
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (reduceMotion) return
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => void loadBackdrop(), {
+        timeout: 4000,
+      })
+
+      return () => window.cancelIdleCallback(id)
+    }
+
+    const timer = window.setTimeout(() => void loadBackdrop(), 2000)
+
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  /* =======================================================
+     SCROLL-LINKED MINIFY + BACKDROP MOUNTING
   ======================================================= */
 
   useEffect(() => {
@@ -135,22 +177,31 @@ function HomeHero({
     if (reduceMotion) return
 
     let frame = 0
+    let offTimer = 0
 
     const update = () => {
       frame = 0
 
+      const rect = stage.getBoundingClientRect()
+
       const distance = stage.offsetHeight - sticky.offsetHeight
-      const top = stage.getBoundingClientRect().top
-      const progress = distance > 0 ? clamp(-top / distance) : 0
+      const progress = distance > 0 ? clamp(-rect.top / distance) : 0
 
       const minify = smoothstep(clamp(progress / MINIFY_END))
 
       stage.style.setProperty('--minify', minify.toFixed(4))
 
-      // Completely hide WebGL canvas via visibility when at the top to prevent leaks
-      const backdropEl = stage.querySelector(`.${styles.backdrop}`) as HTMLElement
-      if (backdropEl) {
-        backdropEl.style.visibility = minify > 0.001 ? 'visible' : 'hidden'
+      const needed = minify > 0.001 && rect.bottom > 0
+
+      if (needed) {
+        window.clearTimeout(offTimer)
+        offTimer = 0
+        setBackdropOn(true)
+      } else if (!offTimer) {
+        offTimer = window.setTimeout(() => {
+          offTimer = 0
+          setBackdropOn(false)
+        }, BACKDROP_OFF_DELAY)
       }
     }
 
@@ -165,6 +216,7 @@ function HomeHero({
 
     return () => {
       cancelAnimationFrame(frame)
+      window.clearTimeout(offTimer)
 
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
@@ -198,6 +250,7 @@ function HomeHero({
       <div
         ref={stickyRef}
         className={styles.sticky}
+        data-ripple=""
       >
 
         {/* =================================================
@@ -208,9 +261,11 @@ function HomeHero({
           aria-hidden="true"
           className={styles.backdrop}
         >
-          <Suspense fallback={null}>
-            <GradientBackdrop />
-          </Suspense>
+          {backdropOn && (
+            <Suspense fallback={null}>
+              <GradientBackdrop />
+            </Suspense>
+          )}
         </div>
 
         {/* =================================================

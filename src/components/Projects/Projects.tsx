@@ -1,4 +1,5 @@
 import type { ElementType } from 'react'
+import { Link } from 'react-router-dom'
 import { Button, Reveal, Section, Text, Wrapper } from '@/components'
 import { cn } from '@/lib/utils'
 import type { ProjectsProps } from './Projects.types'
@@ -11,6 +12,9 @@ import styles from './Projects.module.css'
 
 const pad = (value: number, length: number) =>
   String(value).padStart(length, '0')
+
+const isInternal = (href: string) =>
+  href.startsWith('/') && !href.startsWith('//')
 
 /* =========================================================
    PROJECTS (WORK)
@@ -102,11 +106,18 @@ function Projects({
           className={styles.grid}
         >
           {displayedProjects.map((project, index) => {
-            const Shell: ElementType = project.href ? 'a' : 'div'
+           
+            const Shell: ElementType = !project.href
+              ? 'div'
+              : isInternal(project.href)
+                ? Link
+                : 'a'
 
-            const shellProps = project.href
-              ? { href: project.href, 'data-cursor-label': 'View' }
-              : {}
+            const shellProps = !project.href
+              ? {}
+              : isInternal(project.href)
+                ? { to: project.href, 'data-cursor-label': 'View' }
+                : { href: project.href, 'data-cursor-label': 'View' }
 
             return (
               <li

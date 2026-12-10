@@ -316,12 +316,12 @@ function Home()
                     {/* ===== WORK (ANCHOR: #work) ===== */}
 
                     <Projects
-                        id="work"
-                        eyebrow="Work"
-                        title="Selected work"
-                        projects={PROJECTS}
-                        viewAllHref="company-portfolio"
-                    />
+						id="work"
+						eyebrow="Work"
+						title="Selected work"
+						projects={PROJECTS}
+						viewAllHref="/company-portfolio"
+					/>
 
                     {/* ===== ABOUT (ANCHOR: #about) ===== */}
 
