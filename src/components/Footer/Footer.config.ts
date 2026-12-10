@@ -38,19 +38,12 @@ const ADDRESS: string =
   import.meta.env.VITE_CONTACT_ADDRESS ??
   '700 Simkimban Bldg. Brgy. Valenzuela, Makati City, 1208, NCR'
 
-const PHONE: string =
-  import.meta.env.VITE_CONTACT_PHONE ?? '(+63) 9945-16-7890'
-
 const MAP_LINK: string | undefined = import.meta.env.VITE_CONTACT_GOOGLE_MAP
 
 export const FOOTER_DETAILS: FooterDetail[] = [
   { label: 'Direct Email', value: EMAIL, href: `mailto:${EMAIL}` },
   { label: 'Office', value: ADDRESS, href: MAP_LINK },
-  {
-    label: 'Phone',
-    value: PHONE,
-    href: `tel:${PHONE.replace(/[^\d+]/g, '')}`,
-  },
+  
 ]
 
 /* =========================================================

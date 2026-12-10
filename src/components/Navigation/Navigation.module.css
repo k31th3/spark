@@ -2,8 +2,10 @@
 
 /*Navigation.tsx*/
 
+/* ===== HEADER (DESKTOP ONLY) ===== */
+
 .header {
-  @apply fixed inset-x-0 top-0 z-50 origin-top;
+  @apply fixed inset-x-0 top-0 z-50 hidden origin-top md:block;
 
   transition:
     translate 500ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -35,8 +37,10 @@
 }
 
 .row {
-  @apply relative mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto] items-center gap-6 px-4 md:grid-cols-[1fr_auto_1fr] md:px-6;
+  @apply relative mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6;
 }
+
+/* ===== BRAND ===== */
 
 .brand {
   @apply flex items-center gap-3 justify-self-start;
@@ -92,8 +96,10 @@
   }
 }
 
+/* ===== DESKTOP LINKS ===== */
+
 .nav {
-  @apply hidden items-center gap-10 md:flex;
+  @apply flex items-center gap-10;
 }
 
 .link {
@@ -315,40 +321,52 @@
   @apply text-purple-300;
 }
 
+/* ===== ACTIONS ===== */
+
 .actions {
-  @apply flex items-center gap-4 justify-self-end;
+  @apply justify-self-end;
 }
 
-.headerCta {
-  @apply hidden md:block;
-}
+/* ===== BURGER (GLASS CIRCLE) ===== */
 
 .menuToggle {
-  @apply flex size-11 flex-col items-end justify-center gap-2 md:hidden;
+  @apply pointer-events-auto flex size-11 flex-col items-center justify-center gap-1.5 rounded-full border border-neutral-200/80 bg-white/75 shadow-[0_8px_24px_-8px_rgb(52_30_218/0.3)] backdrop-blur-xl transition-[background-color,border-color,scale] duration-300 md:hidden;
+}
+
+.menuToggle:active {
+  @apply scale-90;
+}
+
+.menuToggle:focus-visible {
+  @apply outline-2 outline-offset-2 outline-primary;
 }
 
 .menuLine {
-  @apply block h-0.5 w-7 rounded-full bg-foreground transition-all duration-300 ease-out;
+  @apply block h-0.5 w-5 rounded-full bg-foreground transition-all duration-300 ease-out;
 }
 
-@media (hover: hover) {
-  .menuToggle:hover .menuLine {
-    @apply bg-primary;
-  }
+.menuLineShort {
+  @apply w-3.5 translate-x-[3px];
 }
 
 .menuLineTopOpen {
-  @apply translate-y-[5px] rotate-45;
+  @apply translate-y-[4px] rotate-45;
 }
 
 .menuLineBottomOpen {
-  @apply translate-y-[-5px] -rotate-45;
+  @apply w-5 translate-x-0 translate-y-[-4px] -rotate-45;
 }
 
-/* ===== DOCK (ORIGINAL LOOK; FILL AND BLUR LIVE ON ::before SO THE DROPDOWN INSIDE CAN STILL BLUR THE PAGE) ===== */
+/* ===== FLOATING BURGER (LOWER LEFT, MOBILE ONLY) ===== */
+
+.fab {
+  @apply fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-999 size-12;
+}
+
+/* ===== DOCK (DESKTOP ONLY; FILL AND BLUR LIVE ON ::before SO THE DROPDOWN INSIDE CAN STILL BLUR THE PAGE) ===== */
 
 .dock {
-  @apply invisible fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 mx-auto flex w-fit max-w-[calc(100%-2rem)] origin-bottom translate-y-6 scale-95 items-center gap-2 rounded-full p-2 opacity-0 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.25)] md:gap-6 md:pl-3;
+  @apply invisible fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 mx-auto hidden w-fit max-w-[calc(100%-2rem)] origin-bottom translate-y-6 scale-95 items-center gap-6 rounded-full p-2 pl-3 opacity-0 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.25)] md:flex;
 
   transition:
     translate 500ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -397,57 +415,120 @@
   @apply h-12 w-auto object-contain;
 }
 
-/* ===== MOBILE PANEL (SCROLLS WHEN THE ACCORDION IS EXPANDED ON SMALL PHONES) ===== */
+/* ===== MOBILE PANEL (SOFT CIRCULAR REVEAL FROM THE BURGER) ===== */
 
 .mobilePanel {
-  @apply fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-white px-6 pb-10 pt-28 md:hidden;
+  @apply invisible fixed inset-0 z-998 flex flex-col overflow-y-auto overscroll-contain bg-white px-6 md:hidden;
 
-  animation: menuIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgb(168 85 247 / 0.16), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(255 143 184 / 0.16), transparent 45%);
+
+  --menu-x: calc(100% - 2.5rem);
+  --menu-y: calc(100% - max(1.25rem, env(safe-area-inset-bottom)) - 1.5rem);
+
+  padding-bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4rem);
+  clip-path: circle(0 at var(--menu-x) var(--menu-y));
+  transition:
+    clip-path 600ms cubic-bezier(1, 0.01, 0, 0.99),
+    visibility 0s linear 600ms;
 }
 
+.mobilePanelOpen {
+  @apply visible;
+
+  clip-path: circle(150% at var(--menu-x) var(--menu-y));
+  transition:
+    clip-path 750ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0s;
+}
+
+/* ===== MOBILE BRAND ===== */
+
+.mobileTop {
+  @apply flex h-[72px] shrink-0 items-center;
+}
+
+.mobileBrand {
+  @apply flex min-w-0 items-center gap-2.5;
+}
+
+.mobileLogo {
+  @apply h-10 w-auto shrink-0 object-contain;
+}
+
+.mobileBrandName {
+  @apply truncate text-base font-medium tracking-tight text-foreground;
+}
+
+/* ===== MOBILE LINKS (GENTLE STAGGER) ===== */
+
 .mobileNav {
-  @apply flex shrink-0 flex-col;
+  @apply mt-6 flex shrink-0 flex-col;
+}
+
+.mobileItem {
+  @apply opacity-0;
+
+  translate: 0 0.375rem;
+  transition:
+    opacity 200ms ease,
+    translate 200ms ease;
+}
+
+.mobileNav .mobileItem {
+  @apply border-b border-neutral-200/70;
+}
+
+.mobilePanelOpen .mobileItem {
+  @apply opacity-100;
+
+  translate: 0 0;
+  transition:
+    opacity 450ms ease,
+    translate 450ms ease-out;
+  transition-delay: calc(var(--i, 0) * 30ms + 200ms);
 }
 
 .mobileLink {
-  @apply flex items-baseline gap-4 border-b border-neutral-200 py-5;
+  @apply flex items-center gap-4 py-4;
 }
 
 .mobileIndex {
-  @apply w-14 shrink-0 text-xs tabular-nums tracking-[0.08em] text-muted;
+  @apply w-6 shrink-0 text-[11px] tabular-nums tracking-[0.08em] text-muted;
 }
 
 .mobileTitle {
-  @apply text-4xl font-medium leading-none tracking-tight text-foreground;
+  @apply text-[1.75rem] font-medium leading-tight tracking-tight text-foreground transition-colors duration-200;
 }
 
 .mobileLinkActive .mobileTitle {
   @apply text-primary;
 }
 
-/* ===== MOBILE ACCORDION (SERVICES) ===== */
-
-.mobileGroup {
-  @apply border-b border-neutral-200;
+.mobileLinkActive .mobileIndex {
+  @apply text-primary;
 }
+
+/* ===== MOBILE ACCORDION (SERVICES) ===== */
 
 .mobileRow {
   @apply flex items-center gap-3;
 }
 
 .mobileRowLink {
-  @apply flex flex-1 items-baseline gap-4 py-5;
+  @apply flex-1;
 }
 
 .mobileToggle {
-  @apply relative flex size-11 shrink-0 items-center justify-center rounded-full border border-neutral-300 transition-colors duration-300;
+  @apply relative flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 transition-colors duration-300;
 }
 
 .mobileToggle::before,
 .mobileToggle::after {
   content: '';
 
-  @apply absolute h-0.5 w-4 rounded-full bg-foreground transition-[rotate,background-color] duration-300 ease-out;
+  @apply absolute h-[1.5px] w-3.5 rounded-full bg-foreground transition-[rotate,background-color] duration-300 ease-out;
 }
 
 .mobileToggle::after {
@@ -455,7 +536,7 @@
 }
 
 .mobileToggleOpen {
-  @apply border-primary;
+  @apply bg-primary/10;
 }
 
 .mobileToggleOpen::before,
@@ -476,7 +557,11 @@
 }
 
 .mobileSubOpen {
-  @apply visible grid-rows-[1fr];
+  @apply grid-rows-[1fr];
+}
+
+.mobilePanelOpen .mobileSubOpen {
+  @apply visible;
 
   transition:
     grid-template-rows 400ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -487,8 +572,12 @@
   @apply min-h-0 overflow-hidden;
 }
 
+.mobileSubInner ul {
+  @apply mb-4 ml-3 border-l border-neutral-200 pl-4;
+}
+
 .mobileSubLink {
-  @apply block py-3 pl-[4.5rem] text-xl text-muted transition-colors duration-200;
+  @apply block py-2.5 pl-3 text-base text-muted transition-colors duration-200;
 }
 
 .mobileSubLink:hover,
@@ -497,15 +586,13 @@
 }
 
 .mobileSubLinkActive {
-  @apply text-primary;
+  @apply font-medium text-primary;
 }
 
-.mobileSubInner ul {
-  @apply pb-3;
-}
+/* ===== MOBILE CATALOGUE BUTTON ===== */
 
 .mobileCta {
-  @apply mt-auto pt-8;
+  @apply mt-auto shrink-0 pt-8;
 }
 
 .mobileCta button {
@@ -516,23 +603,14 @@
   display: flex;
 }
 
-@keyframes menuIn {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* ===== REDUCED MOTION ===== */
 
 @media (prefers-reduced-motion: reduce) {
   .header,
   .headerHidden,
   .backdrop,
   .link::before,
+  .menuToggle,
   .menuLine,
   .rest,
   .restText,
@@ -546,17 +624,18 @@
   .dropdownLinkText,
   .dropdownLink::before,
   .dropdownLink::after,
+  .mobilePanel,
+  .mobilePanelOpen,
+  .mobileItem,
+  .mobilePanelOpen .mobileItem,
+  .mobileTitle,
   .mobileSub,
-  .mobileSubOpen,
+  .mobilePanelOpen .mobileSubOpen,
   .mobileToggle,
   .mobileToggle::before,
   .mobileToggle::after,
   .mobileSubLink {
     transition: none;
-  }
-
-  .mobilePanel {
-    animation: none;
   }
 }
 

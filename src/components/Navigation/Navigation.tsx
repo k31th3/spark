@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { MouseEvent } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import style from "./Navigation.module.css";
@@ -24,6 +24,8 @@ import CatalogueBtn from "./CatalogueBtn";
 const MOBILE_MENU_ID = "mobile-navigation";
 const DESKTOP_QUERY = "(min-width: 768px)";
 const BRAND_VISIBLE_WORDS = 2;
+
+const stagger = (index: number) => ({ "--i": index }) as CSSProperties;
 
 /* =========================================================
    BRAND NAME SPLIT
@@ -110,7 +112,8 @@ export default function Navigation() {
     );
 
     const brand = splitBrandName(site.companyName);
-    const floating = scrolled && !menuOpen;
+
+    const floating = scrolled;
 
     const closeMenu = () => setMenuOpen(false);
 
@@ -142,8 +145,11 @@ export default function Navigation() {
     };
 
     const goHome = () => {
+        const wasOpen = menuOpen;
+
         closeMenu();
-        scrollToTop();
+
+        window.setTimeout(scrollToTop, wasOpen ? 80 : 0);
     };
 
     /* =======================================================
@@ -217,7 +223,7 @@ export default function Navigation() {
     return (
         <>
             {/* =================================================
-                HEADER
+                HEADER (DESKTOP ONLY)
             ================================================= */}
 
             <header
@@ -274,41 +280,13 @@ export default function Navigation() {
                         <div className={style.headerCta}>
                             <CatalogueBtn />
                         </div>
-
-                        <button
-                            type="button"
-                            className={style.menuToggle}
-                            onClick={() => setMenuOpen((prev) => !prev)}
-                            aria-expanded={menuOpen}
-                            aria-controls={menuOpen ? MOBILE_MENU_ID : undefined}
-                            aria-label={
-                                menuOpen
-                                    ? "Close navigation menu"
-                                    : "Open navigation menu"
-                            }>
-                            <span
-                                aria-hidden="true"
-                                className={cn(
-                                    style.menuLine,
-                                    menuOpen && style.menuLineTopOpen
-                                )}
-                            />
-
-                            <span
-                                aria-hidden="true"
-                                className={cn(
-                                    style.menuLine,
-                                    menuOpen && style.menuLineBottomOpen
-                                )}
-                            />
-                        </button>
                     </div>
 
                 </div>
             </header>
 
             {/* =================================================
-                FLOATING DOCK
+                FLOATING DOCK (DESKTOP ONLY)
             ================================================= */}
 
             <nav
@@ -337,145 +315,208 @@ export default function Navigation() {
                 <div className={style.dockCta}>
                     <CatalogueBtn />
                 </div>
-
-                <button
-                    type="button"
-                    className={style.menuToggle}
-                    onClick={() => setMenuOpen(true)}
-                    aria-expanded="false"
-                    aria-label="Open navigation menu">
-                    <span aria-hidden="true" className={style.menuLine} />
-                    <span aria-hidden="true" className={style.menuLine} />
-                </button>
             </nav>
+
+            {/* =================================================
+                FLOATING BURGER
+            ================================================= */}
+
+            <button
+                type="button"
+                className={cn(
+                    style.menuToggle,
+                    style.fab,
+                    menuOpen && style.menuToggleOpen
+                )}
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-expanded={menuOpen}
+                aria-controls={MOBILE_MENU_ID}
+                aria-label={
+                    menuOpen
+                        ? "Close navigation menu"
+                        : "Open navigation menu"
+                }>
+                <span
+                    aria-hidden="true"
+                    className={cn(
+                        style.menuLine,
+                        menuOpen && style.menuLineTopOpen
+                    )}
+                />
+
+                <span
+                    aria-hidden="true"
+                    className={cn(
+                        style.menuLine,
+                        style.menuLineShort,
+                        menuOpen && style.menuLineBottomOpen
+                    )}
+                />
+            </button>
 
             {/* =================================================
                 MOBILE PANEL
             ================================================= */}
 
-            {menuOpen && (
-                <div id={MOBILE_MENU_ID} className={style.mobilePanel}>
-                    <nav
-                        className={style.mobileNav}
-                        aria-label="Mobile navigation">
-                        {tabs.map(({ id, title, hash, children }, index) => {
-                            const isActive = activeSection === hash;
-                            const childActive =
-                                children?.some((child) => child.href === pathname) ??
-                                false;
+            <div
+                id={MOBILE_MENU_ID}
+                className={cn(
+                    style.mobilePanel,
+                    menuOpen && style.mobilePanelOpen
+                )}>
 
-                            const indexLabel = (
+                {/* ===== BRAND ===== */}
+
+                <div className={style.mobileTop}>
+                    <Link
+                        to="/"
+                        onClick={goHome}
+                        className={style.mobileBrand}
+                        aria-label={`${site.companyName} | Homepage`}>
+                        <img
+                            src={Logo}
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className={style.mobileLogo}
+                        />
+
+                        <span className={style.mobileBrandName}>
+                            {site.companyName}
+                        </span>
+                    </Link>
+                </div>
+
+                {/* ===== LINKS ===== */}
+
+                <nav className={style.mobileNav} aria-label="Mobile navigation">
+                    {tabs.map(({ id, title, hash, children }, index) => {
+                        const isActive = activeSection === hash;
+                        const childActive =
+                            children?.some((child) => child.href === pathname) ??
+                            false;
+
+                        const label = (
+                            <>
                                 <span className={style.mobileIndex}>
-                                    ({String(index + 1).padStart(3, "0")})
+                                    {String(index + 1).padStart(2, "0")}
                                 </span>
-                            );
 
-                            /* ===== PLAIN LINK ===== */
+                                <span className={style.mobileTitle}>
+                                    {title}
+                                </span>
+                            </>
+                        );
 
-                            if (!children?.length) {
-                                return (
+                        /* ===== PLAIN LINK ===== */
+
+                        if (!children?.length) {
+                            return (
+                                <div
+                                    key={id}
+                                    className={style.mobileItem}
+                                    style={stagger(index)}>
                                     <Link
-                                        key={id}
                                         to={{ pathname: "/", hash: `#${hash}` }}
                                         onClick={(event) => goTo(event, hash)}
                                         className={cn(
                                             style.mobileLink,
                                             isActive && style.mobileLinkActive
                                         )}>
-                                        {indexLabel}
-
-                                        <span className={style.mobileTitle}>
-                                            {title}
-                                        </span>
+                                        {label}
                                     </Link>
-                                );
-                            }
-
-                            /* ===== LINK + ACCORDION ===== */
-
-                            const expanded = expandedId === id;
-                            const subId = `${MOBILE_MENU_ID}-${id}-pages`;
-
-                            return (
-                                <div key={id} className={style.mobileGroup}>
-                                    <div className={style.mobileRow}>
-                                        <Link
-                                            to={{ pathname: "/", hash: `#${hash}` }}
-                                            onClick={(event) => goTo(event, hash)}
-                                            className={cn(
-                                                style.mobileRowLink,
-                                                (isActive || childActive) &&
-                                                    style.mobileLinkActive
-                                            )}>
-                                            {indexLabel}
-
-                                            <span className={style.mobileTitle}>
-                                                {title}
-                                            </span>
-                                        </Link>
-
-                                        <button
-                                            type="button"
-                                            className={cn(
-                                                style.mobileToggle,
-                                                expanded && style.mobileToggleOpen
-                                            )}
-                                            aria-expanded={expanded}
-                                            aria-controls={subId}
-                                            aria-label={`${
-                                                expanded ? "Collapse" : "Expand"
-                                            } ${title} pages`}
-                                            onClick={() =>
-                                                setExpandedId(expanded ? null : id)
-                                            }
-                                        />
-                                    </div>
-
-                                    <div
-                                        id={subId}
-                                        className={cn(
-                                            style.mobileSub,
-                                            expanded && style.mobileSubOpen
-                                        )}>
-                                        <div className={style.mobileSubInner}>
-                                            <ul role="list">
-                                                {children.map((child) => {
-                                                    const current =
-                                                        child.href === pathname;
-
-                                                    return (
-                                                        <li key={child.href}>
-                                                            <Link
-                                                                to={child.href}
-                                                                onClick={closeMenu}
-                                                                aria-current={
-                                                                    current
-                                                                        ? "page"
-                                                                        : undefined
-                                                                }
-                                                                className={cn(
-                                                                    style.mobileSubLink,
-                                                                    current &&
-                                                                        style.mobileSubLinkActive
-                                                                )}>
-                                                                {child.title}
-                                                            </Link>
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        </div>
-                                    </div>
                                 </div>
                             );
-                        })}
-                    </nav>
+                        }
 
-                    <div className={style.mobileCta}>
-                        <CatalogueBtn />
-                    </div>
+                        /* ===== LINK + ACCORDION ===== */
+
+                        const expanded = expandedId === id;
+                        const subId = `${MOBILE_MENU_ID}-${id}-pages`;
+
+                        return (
+                            <div
+                                key={id}
+                                className={style.mobileItem}
+                                style={stagger(index)}>
+                                <div className={style.mobileRow}>
+                                    <Link
+                                        to={{ pathname: "/", hash: `#${hash}` }}
+                                        onClick={(event) => goTo(event, hash)}
+                                        className={cn(
+                                            style.mobileLink,
+                                            style.mobileRowLink,
+                                            (isActive || childActive) &&
+                                                style.mobileLinkActive
+                                        )}>
+                                        {label}
+                                    </Link>
+
+                                    <button
+                                        type="button"
+                                        className={cn(
+                                            style.mobileToggle,
+                                            expanded && style.mobileToggleOpen
+                                        )}
+                                        aria-expanded={expanded}
+                                        aria-controls={subId}
+                                        aria-label={`${
+                                            expanded ? "Collapse" : "Expand"
+                                        } ${title} pages`}
+                                        onClick={() =>
+                                            setExpandedId(expanded ? null : id)
+                                        }
+                                    />
+                                </div>
+
+                                <div
+                                    id={subId}
+                                    className={cn(
+                                        style.mobileSub,
+                                        expanded && style.mobileSubOpen
+                                    )}>
+                                    <div className={style.mobileSubInner}>
+                                        <ul role="list">
+                                            {children.map((child) => {
+                                                const current =
+                                                    child.href === pathname;
+
+                                                return (
+                                                    <li key={child.href}>
+                                                        <Link
+                                                            to={child.href}
+                                                            onClick={closeMenu}
+                                                            aria-current={
+                                                                current
+                                                                    ? "page"
+                                                                    : undefined
+                                                            }
+                                                            className={cn(
+                                                                style.mobileSubLink,
+                                                                current &&
+                                                                    style.mobileSubLinkActive
+                                                            )}>
+                                                            {child.title}
+                                                        </Link>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </nav>
+
+                {/* ===== CATALOGUE ===== */}
+
+                <div
+                    className={cn(style.mobileItem, style.mobileCta)}
+                    style={stagger(tabs.length)}>
+                    <CatalogueBtn />
                 </div>
-            )}
+            </div>
         </>
     );
 }
