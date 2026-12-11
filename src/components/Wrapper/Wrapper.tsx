@@ -11,6 +11,8 @@ import site from "@/config/site";
 import { Image } from "@/components";
 import { DashboardBgWeBp } from "@/assets/Dashboard";
 
+import { getLenis, setLenis } from "@/lib/lenisRef";
+
 type WrapperProps = {
     title: string;
     path: string;
@@ -137,6 +139,8 @@ function Wrapper({
             syncTouch: false,
         });
 
+        setLenis(lenis);
+
         let frameId: number;
 
         const raf = (time: number) => {
@@ -148,6 +152,7 @@ function Wrapper({
 
         return () => {
             cancelAnimationFrame(frameId);
+            if (getLenis() === lenis) setLenis(null);
             lenis.destroy();
         };
     }, []);

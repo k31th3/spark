@@ -1,12 +1,21 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
-import { announceSettled, holdTransition } from "../transitionState";
+import {
+    announceSettled,
+    holdTransition,
+    isSettled,
+    subscribeSettled,
+} from "../transitionState";
 import styles from "./PageWarp.module.css";
 
 /* ===== WHEN THE GLOW + RIPPLE START ===== */
 
 const START_DELAY = 100;
+const HASH_RIPPLE = true;
+const HASH_FAILSAFE = 3500;
+
+/* ===== MUST MATCH THE GLOW (PageTransition.module.css) ===== */
 
 const GLOW_MS = 1100;
 const GLOW_SIZE_MOBILE = 1.2;
@@ -46,6 +55,8 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 
 const easeGlow = cubicBezier(0, 0, 0.58, 1);
 
+/* ===== WHEN TO SKIP ===== */
+
 function shouldSkip(root: HTMLElement) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
 
@@ -65,7 +76,7 @@ function shouldSkip(root: HTMLElement) {
     return false;
 }
 
-/* ===== RING MAP (generated once) ===== */
+/* ===== RING MAP ===== */
 
 let ringMap = "";
 
@@ -111,7 +122,7 @@ function getRingMap() {
 /* ===== COMPONENT ===== */
 
 export default function PageWarp({ children }: { children: ReactNode }) {
-    const { pathname } = useLocation();
+    const { pathname, hash } = useLocation();
 
     const [prevPath, setPrevPath] = useState(pathname);
     const [runId, setRunId] = useState(0);
@@ -130,18 +141,27 @@ export default function PageWarp({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         if (runId === 0) return;
+        const hashArrival = Boolean(window.location.hash);
+        if (hashArrival && !HASH_RIPPLE) return;
 
         const el = innerRef.current;
         const filter = filterRef.current;
         const image = imageRef.current;
         const map = mapRef.current;
 
-        if (!el || !filter || !image || !map || shouldSkip(el)) {
+        if (!el || !filter || !image || !map) {
+            if (!hashArrival) announceSettled();
+            return;
+        }
+
+        if (!hashArrival && shouldSkip(el)) {
             announceSettled();
             return;
         }
 
-        const target = el.querySelector<HTMLElement>("[data-ripple]") ?? el;
+        const target = hashArrival
+            ? el
+            : el.querySelector<HTMLElement>("[data-ripple]") ?? el;
 
         const release = holdTransition();
 
@@ -217,8 +237,8 @@ export default function PageWarp({ children }: { children: ReactNode }) {
             raf = requestAnimationFrame(tick);
         };
 
-        const timer = window.setTimeout(() => {
-            announceSettled();
+        const begin = () => {
+            if (finished) return;
 
             if (shouldSkip(el)) {
                 finish();
@@ -226,10 +246,34 @@ export default function PageWarp({ children }: { children: ReactNode }) {
             }
 
             run();
-        }, START_DELAY);
+        };
+
+        let timer = 0;
+        let failsafe = 0;
+        let unsubscribe = () => {};
+
+        if (hashArrival) {
+            failsafe = window.setTimeout(finish, HASH_FAILSAFE);
+
+            if (isSettled()) {
+                begin();
+            } else {
+                unsubscribe = subscribeSettled(() => {
+                    unsubscribe();
+                    begin();
+                });
+            }
+        } else {
+            timer = window.setTimeout(() => {
+                announceSettled();
+                begin();
+            }, START_DELAY);
+        }
 
         return () => {
             window.clearTimeout(timer);
+            window.clearTimeout(failsafe);
+            unsubscribe();
             finish();
         };
     }, [runId, filterId]);
@@ -260,7 +304,11 @@ export default function PageWarp({ children }: { children: ReactNode }) {
                 </filter>
             </svg>
 
-            <div key={runId} className={runId === 0 ? undefined : styles.warp}>
+            <div
+                key={runId}
+                data-page-root=""
+                className={runId === 0 || hash ? undefined : styles.warp}
+            >
                 <div ref={innerRef}>{children}</div>
             </div>
         </>

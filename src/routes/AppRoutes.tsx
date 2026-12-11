@@ -1,10 +1,12 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
-import ScrollReset from "@/components/ScrollReset/ScrollReset";
 
 import { Navigation, IconGradient,
          ScrollToTop, Footer, PageTransition,
          PageWarp } from "@/components";
+
+/* ===== SCROLL HANDLING: IMPORTED BY FOLDER (ITS OWN index.ts) ===== */
+import { ScrollToHash, HashLinkHandler } from "@/components/ScrollToHash";
 
 /* ===== CTA SECTION: IMPORTED BY PATH TO AVOID A CIRCULAR IMPORT WITH "@/components" ===== */
 import CtaSection from "@/components/Footer/CtaSection";
@@ -22,7 +24,6 @@ import { DefaultQueryWrapper } from "./";
 
 import { Pages } from "./Pages";
 
-// Error Page
 const PageNotFound = lazy(() => import("@/pages/PageNotFound"));
 
 
@@ -55,9 +56,11 @@ function AppRoutes() {
         <>
             {/* ===== PAGE TRANSITION: OUTSIDE <Routes> SO IT ALSO PLAYS ON THE 404 PAGE ===== */}
             <PageTransition />
-            <ScrollReset />
 
-            {/* Safety net for lazy routes outside the layout (PageNotFound) */}
+            {/* ===== SCROLL: TOP ON ROUTE CHANGE, SECTION ON #HASH LINKS ===== */}
+            <ScrollToHash />
+            <HashLinkHandler />
+
             <Suspense fallback={null}>
 
                 <Routes>
@@ -67,7 +70,7 @@ function AppRoutes() {
                                 <IconGradient />
                                 <ScrollToTop />
                                 <div>
-                                    {/* Navigation renders its own header, floating dock and mobile panel */}
+                                   
                                     <Navigation />
 
                                     {/* ===== PAGE CONTENT (ENDING WITH THE CTA) ON TOP, FOOTER REVEALED UNDERNEATH ===== */}
@@ -78,7 +81,6 @@ function AppRoutes() {
                                     >
                                         <main className={isHome ? undefined : "pt-20 md:pt-40"}>
 
-                                            {/* Only the page area suspends, so nav + footer stay mounted */}
                                             <Suspense fallback={<div className="min-h-screen" />}>
                                                 <PageWarp>
                                                     <DefaultQueryWrapper />
@@ -99,7 +101,6 @@ function AppRoutes() {
 
                     </Route>
 
-                    {/* Outside the layout */}
                     <Route path="*" element={<PageNotFound />} />
 
                 </Routes>

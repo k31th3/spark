@@ -33,6 +33,7 @@ export * from "./HomeAbout";
 export * from "./FooterReveal";
 export * from "./Modal";
 export * from "./PageTransition";
+export * from "./ScrollToHash";
 
 // for icon gradient
 export { default as IconGradient } from "./IconGradient";

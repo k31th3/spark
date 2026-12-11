@@ -84,6 +84,15 @@
 
 /* ===== BASE ===== */
 
+[data-page-root] {
+  transition: opacity 350ms ease-out;
+}
+
+html[data-anchoring] [data-page-root] {
+  opacity: 0;
+  transition: none;
+}
+
 @layer base {
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
