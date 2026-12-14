@@ -420,10 +420,6 @@
 .mobilePanel {
   @apply invisible fixed inset-0 z-998 flex flex-col overflow-y-auto overscroll-contain bg-white px-6 md:hidden;
 
-  background-image:
-    radial-gradient(circle at 100% 0%, rgb(168 85 247 / 0.16), transparent 45%),
-    radial-gradient(circle at 0% 100%, rgb(255 143 184 / 0.16), transparent 45%);
-
   --menu-x: calc(100% - 2.5rem);
   --menu-y: calc(100% - max(1.25rem, env(safe-area-inset-bottom)) - 1.5rem);
 

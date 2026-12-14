@@ -67,3 +67,27 @@ export function subscribeSettled(listener: () => void) {
         settledListeners.delete(listener);
     };
 }
+
+const revealListeners = new Set<() => void>();
+
+export const REVEAL_MS = 900;
+export const REVEAL_BAND = 80;
+
+export function revealRadii() {
+    if (typeof window === "undefined") return { from: -REVEAL_BAND, to: 2000 };
+
+    const corner = Math.hypot(window.innerWidth / 2, window.innerHeight / 2);
+
+    return { from: -REVEAL_BAND, to: corner + REVEAL_BAND * 2 };
+}
+
+export function announceReveal() {
+    revealListeners.forEach((listener) => listener());
+}
+
+export function subscribeReveal(listener: () => void) {
+    revealListeners.add(listener);
+    return () => {
+        revealListeners.delete(listener);
+    };
+}

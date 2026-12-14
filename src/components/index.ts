@@ -34,6 +34,7 @@ export * from "./FooterReveal";
 export * from "./Modal";
 export * from "./PageTransition";
 export * from "./ScrollToHash";
+export * from "./Preloader";
 
 // for icon gradient
 export { default as IconGradient } from "./IconGradient";

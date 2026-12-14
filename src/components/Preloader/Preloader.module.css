@@ -1,0 +1,109 @@
+@property --preloader-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+/* =========================================================
+   COVER
+========================================================= */
+
+.cover {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: #fff;
+}
+
+.reveal {
+    --band: 80px;
+
+    background: radial-gradient(
+        circle at 50% 50%,
+        transparent calc(var(--preloader-r) - var(--band)),
+        rgb(209 41 221 / 0.28) var(--preloader-r),
+        #fff calc(var(--preloader-r) + var(--band))
+    );
+
+    animation: preloader-reveal var(--reveal-ms) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes preloader-reveal {
+    from {
+        --preloader-r: var(--reveal-from);
+    }
+    to {
+        --preloader-r: var(--reveal-to);
+    }
+}
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.logo {
+    --start-scale: 0.35;
+
+    opacity: 0;
+    will-change: translate, scale, opacity;
+}
+
+.logoIn {
+    animation: preloader-slide 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes preloader-slide {
+    from {
+        translate: 0 55vh;
+        scale: var(--start-scale);
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+    to {
+        translate: 0 0;
+        scale: 1;
+        opacity: 1;
+    }
+}
+
+.logoOut {
+    animation: preloader-out 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes preloader-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        scale: 0.7;
+        opacity: 0;
+    }
+}
+
+.spin {
+    will-change: rotate;
+}
+
+.spinning {
+    animation: preloader-spin var(--spin-ms, 1600ms) linear infinite;
+}
+
+@keyframes preloader-spin {
+    from {
+        rotate: 0deg;
+    }
+    to {
+        rotate: 360deg;
+    }
+}
+
+.logoImg {
+    display: block;
+    height: clamp(3.5rem, 8vw, 5rem);
+    width: auto;
+    user-select: none;
+}
