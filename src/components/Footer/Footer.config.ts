@@ -43,6 +43,7 @@ const MAP_LINK: string | undefined = import.meta.env.VITE_CONTACT_GOOGLE_MAP
 export const FOOTER_DETAILS: FooterDetail[] = [
   { label: 'Direct Email', value: EMAIL, href: `mailto:${EMAIL}` },
   { label: 'Office', value: ADDRESS, href: MAP_LINK },
+  { label: 'Phone', value: import.meta.env.VITE_CONTACT_PHONE, href: `tel:${import.meta.env.VITE_CONTACT_PHONE}` }
   
 ]
 

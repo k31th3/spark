@@ -13,14 +13,11 @@ import styles from "./Preloader.module.css";
 
 /* ===== TIMING ===== */
 
-const SPIN_MS = 1600;           // one full rotation, constant speed (1200 or higher keeps it subtle)
-const MIN_MS = 800;             // the logo is on screen at least this long before the ring can open
-const LOGO_WAIT = 700;          // ms: start anyway if the logo image is slow
-const MAX_WAIT = 3000;          // ms: reveal anyway if the page never reports ready
+const SPIN_MS = 1600;
+const MIN_MS = 800; 
+const LOGO_WAIT = 700;
+const MAX_WAIT = 3000;
 
-/* ===== WHERE IT PLAYS =====
-   Every full page load (open or refresh) on these paths, and nowhere else.
-   Keep this in sync with the inline script in index.html. */
 
 const LANDING_PATHS = ["/", "/home", "/lets-start-here"];
 
@@ -29,7 +26,6 @@ type Phase = "enter" | "reveal" | "done";
 function shouldShow() {
     if (typeof window === "undefined") return false;
 
-    // prerender script and other automated browsers: keep the static HTML clean
     if (navigator.webdriver) return false;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -48,12 +44,10 @@ export default function Preloader() {
 
     const active = phase !== "done";
 
-    /* hand over from the plain HTML cover: React's cover is in this same commit, so no flash */
     useLayoutEffect(() => {
         document.documentElement.classList.remove("preloading");
     }, []);
 
-    /* keep video/shader paused and the page from scrolling while the cover is up */
     useEffect(() => {
         if (!active) return;
 
@@ -69,7 +63,6 @@ export default function Preloader() {
         };
     }, [active]);
 
-    /* the slide and spin only start once the logo image is decoded */
     useEffect(() => {
         if (phase !== "enter") return;
 
@@ -101,8 +94,6 @@ export default function Preloader() {
         };
     }, [phase]);
 
-    /* enter -> reveal, once the logo has been up a moment AND the page is ready.
-       The spin keeps going the whole time. */
     useEffect(() => {
         if (phase !== "enter" || !logoReady) return;
 
@@ -119,7 +110,7 @@ export default function Preloader() {
 
             if (elapsed >= MIN_MS && (ready() || elapsed >= MAX_WAIT)) {
                 setRadii(revealRadii());
-                announceReveal();   // the page ripple starts in this same frame
+                announceReveal();
                 setPhase("reveal");
                 return;
             }
@@ -132,7 +123,6 @@ export default function Preloader() {
         return () => cancelAnimationFrame(raf);
     }, [phase, logoReady]);
 
-    /* failsafe: never leave the cover up if animationend doesn't fire */
     useEffect(() => {
         if (phase !== "reveal") return;
 
@@ -163,7 +153,6 @@ export default function Preloader() {
         >
             <span className="sr-only">Loading</span>
 
-            {/* outer layer: slides in, then shrinks away */}
             <div
                 className={cn(
                     styles.logo,
@@ -171,7 +160,6 @@ export default function Preloader() {
                     phase === "reveal" && styles.logoOut
                 )}
             >
-                {/* inner layer: spins the whole time */}
                 <div className={cn(styles.spin, logoReady && styles.spinning)}>
                     <img
                         ref={imgRef}

@@ -13,9 +13,13 @@ import {
 } from "../transitionState";
 import styles from "./PageWarp.module.css";
 
-const START_DELAY = 100;       
-const HASH_RIPPLE = true;     
-const HASH_FAILSAFE = 3500;  
+/* ===== TIMING ===== */
+
+const START_DELAY = 100;
+const HASH_RIPPLE = true;
+const HASH_FAILSAFE = 3500;
+
+/* ===== RING SHAPE ===== */
 
 const GLOW_MS = 1100;
 const GLOW_SIZE_MOBILE = 1.2;
@@ -24,7 +28,7 @@ const END_SCALE_MOBILE = 3.33;
 const END_SCALE_DESKTOP = 2.8;
 const MOBILE_MAX = 768;
 
-const AMOUNT = 16;      
+const AMOUNT = 16;
 const BURST_AMOUNT = 30;
 const GLOW_EDGE = 0.46;
 const RING_AT = 0.55;
@@ -32,18 +36,15 @@ const RING_WIDTH = 0.12;
 const OUTWARD = -1;
 const MAP_SIZE = 128;
 
-const FORCE_WAVE = false;
+/* ===== SAFARI WARP ===== */
 
-const WAVE_TARGETS = "h1, h2, h3, h4, p, img, video, button, a, li, svg";
-const WAVE_PUSH = 9;
-const WAVE_BURST = 1.4; 
-const WAVE_SWELL = 0.02;  
-const WAVE_MS = 750;    
-const WAVE_CYCLES = 1.25;  
-const WAVE_DECAY = 3.2;    
-const WAVE_STEPS = 16;    
-const WAVE_MAX = 120;       
-const WAVE_FLOOR = 0.25;   
+const FORCE_WAVE = false;
+const WAVE_STRENGTH = 1;
+const CHAR_BUDGET = 900;
+const BOX_TAGS = "img, picture, video, canvas, svg, button, input, textarea, select, hr";
+const SKIP_TAGS = "script, style, noscript, [data-no-ripple], [contenteditable], [aria-live]";
+
+/* ===== EASING ===== */
 
 function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
@@ -66,6 +67,8 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 const easeGlow = cubicBezier(0, 0, 0.58, 1);
 
 const easeReveal = cubicBezier(0.25, 0.46, 0.45, 0.94);
+
+/* ===== ENVIRONMENT CHECKS ===== */
 
 function isWebKit() {
     const ua = navigator.userAgent;
@@ -98,6 +101,48 @@ function shouldSkip(root: HTMLElement) {
     return false;
 }
 
+function ringProfile(u: number) {
+    return (u * Math.exp(-u * u)) / 0.4289;
+}
+
+function createRing(mode: "glow" | "burst") {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const mobile = vw < MOBILE_MAX;
+    const size = vw * (mobile ? GLOW_SIZE_MOBILE : GLOW_SIZE_DESKTOP);
+    const endScale = mobile ? END_SCALE_MOBILE : END_SCALE_DESKTOP;
+
+    const radii = revealRadii();
+
+    const burst = mode === "burst";
+    const duration = burst ? REVEAL_MS : GLOW_MS;
+    const ease = burst ? easeReveal : easeGlow;
+    const amount = burst ? BURST_AMOUNT : AMOUNT;
+
+    const at = (t: number) => {
+        const p = Math.min(Math.max(t, 0) / duration, 1);
+        const e = ease(p);
+
+        const cy = burst ? vh / 2 : vh / 2 + size * (1 - e);
+        const front = burst
+            ? radii.from + (radii.to - radii.from) * e - REVEAL_BAND
+            : GLOW_EDGE * size * (1 + (endScale - 1) * e);
+        const envelope = burst
+            ? Math.min(1, p * 8) * (1 - p)
+            : Math.min(1, p * 10) * (1 - e);
+
+        return {
+            cx: vw / 2,
+            cy,
+            radius: Math.max(front, 8) / RING_AT,
+            scale: amount * envelope,
+        };
+    };
+
+    return { duration, at };
+}
+
 let ringMap = "";
 
 function getRingMap() {
@@ -120,11 +165,7 @@ function getRingMap() {
             const dist = Math.hypot(dx, dy) || 1;
             const r = dist / half;
 
-            let f = 0;
-            if (r <= 1) {
-                const u = (r - RING_AT) / RING_WIDTH;
-                f = ((u * Math.exp(-u * u)) / 0.4289) * OUTWARD;
-            }
+            const f = r <= 1 ? ringProfile((r - RING_AT) / RING_WIDTH) * OUTWARD : 0;
 
             const i = (y * MAP_SIZE + x) * 4;
             image.data[i] = 128 + 127 * (dx / dist) * f;
@@ -159,25 +200,13 @@ function playRipple({ target, filter, image, map, filterId, mode, onDone }: Ripp
 
     image.setAttribute("href", url);
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    const mobile = vw < MOBILE_MAX;
-    const size = vw * (mobile ? GLOW_SIZE_MOBILE : GLOW_SIZE_DESKTOP);
-    const endScale = mobile ? END_SCALE_MOBILE : END_SCALE_DESKTOP;
-
-    const radii = revealRadii();
-
-    const burst = mode === "burst";
-    const duration = burst ? REVEAL_MS : GLOW_MS;
-    const ease = burst ? easeReveal : easeGlow;
-    const amount = burst ? BURST_AMOUNT : AMOUNT;
+    const ring = createRing(mode);
 
     const first = target.getBoundingClientRect();
     filter.setAttribute("x", String(-first.left - 40));
     filter.setAttribute("y", String(-first.top - 40));
-    filter.setAttribute("width", String(vw + 80));
-    filter.setAttribute("height", String(vh + 80));
+    filter.setAttribute("width", String(window.innerWidth + 80));
+    filter.setAttribute("height", String(window.innerHeight + 80));
 
     map.setAttribute("scale", "0");
     target.style.filter = `url(#${filterId})`;
@@ -198,41 +227,20 @@ function playRipple({ target, filter, image, map, filterId, mode, onDone }: Ripp
     const tick = (now: number) => {
         const t = now - start;
 
-        if (t >= duration || document.hidden) {
+        if (t >= ring.duration || document.hidden) {
             stop();
             onDone();
             return;
         }
 
-        const p = Math.max(t, 0) / duration;
-        const e = ease(p);
-
+        const { cx, cy, radius, scale } = ring.at(t);
         const rect = target.getBoundingClientRect();
-        const cx = vw / 2 - rect.left;
 
-        let cy: number;
-        let front: number;
-
-        if (burst) {
-            cy = vh / 2 - rect.top;
-            front = radii.from + (radii.to - radii.from) * e - REVEAL_BAND;
-        } else {
-            cy = vh / 2 + size * (1 - e) - rect.top;
-            front = GLOW_EDGE * size * (1 + (endScale - 1) * e);
-        }
-
-        const radius = Math.max(front, 8) / RING_AT;
-
-        image.setAttribute("x", (cx - radius).toFixed(1));
-        image.setAttribute("y", (cy - radius).toFixed(1));
+        image.setAttribute("x", (cx - rect.left - radius).toFixed(1));
+        image.setAttribute("y", (cy - rect.top - radius).toFixed(1));
         image.setAttribute("width", (radius * 2).toFixed(1));
         image.setAttribute("height", (radius * 2).toFixed(1));
-
-        const envelope = burst
-            ? Math.min(1, p * 8) * (1 - p)
-            : Math.min(1, p * 10) * (1 - e);
-
-        map.setAttribute("scale", (amount * envelope).toFixed(2));
+        map.setAttribute("scale", scale.toFixed(2));
 
         raf = requestAnimationFrame(tick);
     };
@@ -242,120 +250,224 @@ function playRipple({ target, filter, image, map, filterId, mode, onDone }: Ripp
     return stop;
 }
 
-let waveWeights: number[] | null = null;
+type Piece = {
+    el: HTMLElement | SVGElement;
+    x: number;
+    y: number;
+    moved: boolean;
+    move: (dx: number, dy: number) => void;
+    reset: () => void;
+};
 
-function getWaveWeights() {
-    if (!waveWeights) {
-        waveWeights = Array.from({ length: WAVE_STEPS + 1 }, (_, i) => {
-            const t = i / WAVE_STEPS;
-            return Math.sin(t * Math.PI * 2 * WAVE_CYCLES) * Math.exp(-WAVE_DECAY * t);
-        });
+function inViewport(rect: DOMRect) {
+    return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight &&
+        rect.right > 0 &&
+        rect.left < window.innerWidth
+    );
+}
+
+function movesAsBox(el: Element, style: CSSStyleDeclaration) {
+    if (el.matches(BOX_TAGS)) return true;
+
+    const clip =
+        style.getPropertyValue("-webkit-background-clip") || style.getPropertyValue("background-clip");
+    if (clip === "text") return true;
+
+    const decorated =
+        style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+        style.backgroundImage !== "none" ||
+        parseFloat(style.borderTopWidth) > 0;
+    if (!decorated) return false;
+
+    const rect = el.getBoundingClientRect();
+    return rect.width < window.innerWidth * 0.4 && rect.height < window.innerHeight * 0.25;
+}
+
+function collect(root: Element, boxes: Element[], texts: Text[]) {
+    const range = document.createRange();
+
+    for (const node of Array.from(root.childNodes)) {
+        if (node instanceof Text) {
+            if (!node.data.trim()) continue;
+
+            range.selectNodeContents(node);
+            if (inViewport(range.getBoundingClientRect())) texts.push(node);
+        } else if (node instanceof HTMLElement || node instanceof SVGElement) {
+            if (node.matches(SKIP_TAGS)) continue;
+
+            const style = getComputedStyle(node);
+            if (style.display === "none" || style.visibility === "hidden") continue;
+
+            if (movesAsBox(node, style)) {
+                if (inViewport(node.getBoundingClientRect())) boxes.push(node);
+            } else {
+                collect(node, boxes, texts);
+            }
+        }
+    }
+}
+
+function splitText(node: Text, budget: { left: number }, letters: HTMLElement[]) {
+    const wrapper = document.createElement("warp-text");
+
+    for (const token of node.data.split(/(\s+)/)) {
+        if (!token) continue;
+
+        if (!token.trim()) {
+            wrapper.append(token);
+            continue;
+        }
+
+        const parts = budget.left > 0 ? Array.from(token) : [token];
+        budget.left -= parts.length;
+
+        for (const part of parts) {
+            const letter = document.createElement("warp-char");
+            letter.textContent = part;
+            wrapper.append(letter);
+            letters.push(letter);
+        }
     }
 
-    return waveWeights;
+    node.replaceWith(wrapper);
+
+    return () => {
+        if (wrapper.isConnected) wrapper.replaceWith(node);
+    };
+}
+
+function splitTranslate(value: string) {
+    if (value === "none") return ["0px", "0px"];
+
+    const parts: string[] = [""];
+    let depth = 0;
+
+    for (const char of value) {
+        if (char === "(") depth += 1;
+        if (char === ")") depth -= 1;
+
+        if (char === " " && depth === 0) parts.push("");
+        else parts[parts.length - 1] += char;
+    }
+
+    return [parts[0], parts[1] ?? "0px"];
+}
+
+function createPiece(el: HTMLElement | SVGElement): Piece {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+
+    const inline = style.display === "inline" && !el.matches(BOX_TAGS);
+    const props = inline ? ["position", "left", "top"] : ["translate", "transition"];
+    const saved = props.map((prop) => [prop, el.style.getPropertyValue(prop)]);
+
+    const [baseX, baseY] = splitTranslate(style.getPropertyValue("translate") || "none");
+
+    if (inline) el.style.position = "relative";
+    else el.style.transition = "none";
+
+    return {
+        el,
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        moved: false,
+        move: (dx, dy) => {
+            if (inline) {
+                el.style.left = `${dx.toFixed(2)}px`;
+                el.style.top = `${dy.toFixed(2)}px`;
+            } else {
+                el.style.setProperty(
+                    "translate",
+                    `calc(${baseX} + ${dx.toFixed(2)}px) calc(${baseY} + ${dy.toFixed(2)}px)`,
+                );
+            }
+        },
+        reset: () => {
+            for (const [prop, value] of saved) {
+                if (value) el.style.setProperty(prop, value);
+                else el.style.removeProperty(prop);
+            }
+        },
+    };
 }
 
 function playWave({ target, mode, onDone }: RippleOptions) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const ring = createRing(mode);
 
-    const mobile = vw < MOBILE_MAX;
-    const size = vw * (mobile ? GLOW_SIZE_MOBILE : GLOW_SIZE_DESKTOP);
-    const endScale = mobile ? END_SCALE_MOBILE : END_SCALE_DESKTOP;
+    const boxes: Element[] = [];
+    const texts: Text[] = [];
+    collect(target, boxes, texts);
 
-    const radii = revealRadii();
+    const budget = { left: CHAR_BUDGET };
+    const letters: HTMLElement[] = [];
+    const restores = texts.map((node) => splitText(node, budget, letters));
 
-    const burst = mode === "burst";
-    const duration = burst ? REVEAL_MS : GLOW_MS;
-    const ease = burst ? easeReveal : easeGlow;
-    const push = WAVE_PUSH * (burst ? WAVE_BURST : 1);
+    const first = target.getBoundingClientRect();
+    const pieces = [...(boxes as (HTMLElement | SVGElement)[]), ...letters].map(createPiece);
 
-    const ringAt = (p: number) => {
-        const e = ease(p);
+    let raf = 0;
+    let stopped = false;
 
-        if (burst) {
-            return {
-                cx: vw / 2,
-                cy: vh / 2,
-                front: radii.from + (radii.to - radii.from) * e - REVEAL_BAND,
-                fade: Math.min(1, p * 8) * (1 - p),
-            };
+    const stop = () => {
+        if (stopped) return;
+        stopped = true;
+
+        cancelAnimationFrame(raf);
+
+        for (const piece of pieces) {
+            piece.reset();
+            if (piece.el.style.length === 0) piece.el.removeAttribute("style");
         }
-
-        return {
-            cx: vw / 2,
-            cy: vh / 2 + size * (1 - e),
-            front: GLOW_EDGE * size * (1 + (endScale - 1) * e),
-            fade: Math.min(1, p * 10) * (1 - e),
-        };
+        restores.forEach((restore) => restore());
     };
 
-    const SAMPLES = 90;
-    const path = Array.from({ length: SAMPLES + 1 }, (_, i) => ringAt(i / SAMPLES));
+    const start = performance.now();
 
-    const candidates = Array.from(target.querySelectorAll<HTMLElement>(WAVE_TARGETS))
-        .filter((el) => !el.querySelector(WAVE_TARGETS))
-        .map((el) => {
-            const rect = el.getBoundingClientRect();
-            return { el, rect, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-        })
-        .filter(({ rect }) => rect.width > 0 && rect.bottom > 0 && rect.top < vh && rect.right > 0 && rect.left < vw)
-        .sort((a, b) => Math.hypot(a.x - vw / 2, a.y - vh / 2) - Math.hypot(b.x - vw / 2, b.y - vh / 2))
-        .slice(0, WAVE_MAX);
+    const tick = (now: number) => {
+        const t = now - start;
 
-    const weights = getWaveWeights();
-    const animations: Animation[] = [];
-    let lastEnd = 0;
+        if (t >= ring.duration || document.hidden) {
+            stop();
+            onDone();
+            return;
+        }
 
-    for (const { el, x, y } of candidates) {
+        const { cx, cy, radius, scale } = ring.at(t);
 
-        let hit = -1;
-        for (let i = 0; i <= SAMPLES; i += 1) {
-            const ring = path[i];
-            if (ring.front >= Math.hypot(x - ring.cx, y - ring.cy)) {
-                hit = i;
-                break;
+        const rect = target.getBoundingClientRect();
+        const shiftX = rect.left - first.left;
+        const shiftY = rect.top - first.top;
+
+        for (const piece of pieces) {
+            const vx = piece.x + shiftX - cx;
+            const vy = piece.y + shiftY - cy;
+            const dist = Math.hypot(vx, vy) || 1;
+            const r = dist / radius;
+
+            const push =
+                r <= 1
+                    ? -OUTWARD * 0.5 * scale * WAVE_STRENGTH * ringProfile((r - RING_AT) / RING_WIDTH)
+                    : 0;
+
+            if (Math.abs(push) > 0.15) {
+                piece.move((vx / dist) * push, (vy / dist) * push);
+                piece.moved = true;
+            } else if (piece.moved) {
+                piece.move(0, 0);
+                piece.moved = false;
             }
         }
 
-        if (hit < 0) continue;
-
-        const ring = path[hit];
-        const dist = Math.hypot(x - ring.cx, y - ring.cy) || 1;
-        const amp = push * Math.max(ring.fade, WAVE_FLOOR);
-
-        const dx = ((x - ring.cx) / dist) * amp;
-        const dy = ((y - ring.cy) / dist) * amp;
-
-        const media = el instanceof HTMLImageElement || el instanceof HTMLVideoElement;
-
-        const frames: Keyframe[] = weights.map((w, i) => ({
-            offset: i / WAVE_STEPS,
-            ...(media ? {} : { translate: `${(dx * w).toFixed(2)}px ${(dy * w).toFixed(2)}px` }),
-            scale: (1 + WAVE_SWELL * (media ? Math.max(w, 0) : w)).toFixed(4),
-        }));
-
-        const delay = (hit / SAMPLES) * duration;
-
-        animations.push(el.animate(frames, { duration: WAVE_MS, delay, easing: "linear" }));
-        lastEnd = Math.max(lastEnd, delay + WAVE_MS);
-    }
-
-    let stopped = false;
-
-    const timer = window.setTimeout(() => {
-        if (stopped) return;
-        stopped = true;
-        onDone();
-    }, lastEnd + 60);
-
-    return () => {
-        if (stopped) return;
-        stopped = true;
-
-        window.clearTimeout(timer);
-        animations.forEach((animation) => animation.cancel());
+        raf = requestAnimationFrame(tick);
     };
+
+    raf = requestAnimationFrame(tick);
+
+    return stop;
 }
 
 function pickPlayer() {
@@ -381,6 +493,8 @@ export default function PageWarp({ children }: { children: ReactNode }) {
         setPrevPath(pathname);
         setRunId((n) => n + 1);
     }
+
+    /* ===== REVEAL BURST ===== */
 
     useEffect(() => {
         let stopCurrent = () => {};
@@ -419,6 +533,8 @@ export default function PageWarp({ children }: { children: ReactNode }) {
             stopCurrent();
         };
     }, [filterId]);
+
+    /* ===== ROUTE ARRIVAL GLOW ===== */
 
     useEffect(() => {
         if (runId === 0) return;
@@ -498,6 +614,8 @@ export default function PageWarp({ children }: { children: ReactNode }) {
             finish();
         };
     }, [runId, filterId]);
+
+    /* ===== RENDER ===== */
 
     return (
         <>
