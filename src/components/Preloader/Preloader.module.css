@@ -1,57 +1,76 @@
+@reference "../../index.css";
+
 @property --preloader-r {
     syntax: "<length>";
     inherits: false;
     initial-value: 0px;
 }
 
-/* =========================================================
-   COVER
-========================================================= */
+/* ===== COVER ===== */
 
 .cover {
-    position: fixed;
-    inset: 0;
+    @apply fixed inset-0 grid place-items-center overflow-hidden bg-white;
+
     z-index: 10000;
-    display: grid;
-    place-items: center;
-    background: #fff;
 }
 
 .reveal {
-    --band: 80px;
+    @apply pointer-events-none;
 
     background: radial-gradient(
         circle at 50% 50%,
-        transparent calc(var(--preloader-r) - var(--band)),
-        rgb(209 41 221 / 0.28) var(--preloader-r),
-        #fff calc(var(--preloader-r) + var(--band))
+        transparent calc(var(--preloader-r) * 0.6),
+        rgb(238 130 238 / 0.45) calc(var(--preloader-r) * 0.82),
+        #fff calc(var(--preloader-r) * 1.1)
     );
-
-    animation: preloader-reveal var(--reveal-ms) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    animation: preloader-burst 1.1s ease-out forwards;
 }
 
-@keyframes preloader-reveal {
+@keyframes preloader-burst {
     from {
-        --preloader-r: var(--reveal-from);
+        --preloader-r: 0px;
     }
     to {
         --preloader-r: var(--reveal-to);
     }
 }
 
-/* =========================================================
-   LOGO
-========================================================= */
+.rings {
+    @apply pointer-events-none absolute inset-0 overflow-hidden;
+}
+
+.circle {
+    @apply absolute left-1/2 top-1/2 aspect-square w-(--size) -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 will-change-[transform,opacity];
+    @apply [--size:120vw] [--end-scale:3.33] [--glow:violet];
+    @apply md:[--size:50vw] md:[--end-scale:2.8];
+
+    background: radial-gradient(circle, #fff 24%, var(--glow) 55%, transparent 70%);
+    animation: preloader-glow 1.1s ease-out var(--ring-delay, 2000ms) infinite;
+}
+
+@keyframes preloader-glow {
+    from {
+        transform: scale(0.2);
+        opacity: 1;
+    }
+    to {
+        transform: scale(var(--end-scale));
+        opacity: 0;
+    }
+}
+
+/* ===== LOGO ===== */
 
 .logo {
+    @apply relative opacity-0;
+
     --start-scale: 0.35;
 
-    opacity: 0;
     will-change: translate, scale, opacity;
 }
 
 .logoIn {
-    animation: preloader-slide 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: preloader-slide 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--slide-delay, 0ms) both;
 }
 
 @keyframes preloader-slide {
@@ -89,7 +108,7 @@
 }
 
 .spinning {
-    animation: preloader-spin var(--spin-ms, 1600ms) linear infinite;
+    animation: preloader-spin var(--spin-ms, 1600ms) linear var(--spin-delay, 0ms) infinite;
 }
 
 @keyframes preloader-spin {
@@ -102,8 +121,7 @@
 }
 
 .logoImg {
-    display: block;
+    @apply block w-auto select-none;
+
     height: clamp(3.5rem, 8vw, 5rem);
-    width: auto;
-    user-select: none;
 }

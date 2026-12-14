@@ -1,12 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { LogoTransparent } from "@/assets";
-import {
-    REVEAL_MS,
-    announceReveal,
-    holdTransition,
-    revealRadii,
-} from "@/components/PageTransition/transitionState";
+import { announceReveal, holdTransition } from "@/components/PageTransition/transitionState";
 import { cn } from "@/lib/utils";
 
 import styles from "./Preloader.module.css";
@@ -14,31 +9,79 @@ import styles from "./Preloader.module.css";
 /* ===== TIMING ===== */
 
 const SPIN_MS = 1600;
-const MIN_MS = 800; 
+const SLOW_MS = 2000; 
+const MIN_MS = 800;
+const GLOW_MS = 1100;
+const BURST_REACH = 1.7; 
 const LOGO_WAIT = 700;
-const MAX_WAIT = 3000;
+const SETTLE_MS = 250; 
+const FAILSAFE_MS = 30000;
 
-
-const LANDING_PATHS = ["/", "/home", "/lets-start-here"];
+const NO_H1_WAIT = 5000;
 
 type Phase = "enter" | "reveal" | "done";
+
+/* ===== CHECKS ===== */
 
 function shouldShow() {
     if (typeof window === "undefined") return false;
 
     if (navigator.webdriver) return false;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-
-    const path = window.location.pathname.replace(/\/+$/, "") || "/";
-
-    return LANDING_PATHS.includes(path);
+    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+function isOnScreen(el: Element) {
+    if (el.getClientRects().length === 0) return false;
+
+    const rect = el.getBoundingClientRect();
+
+    return (
+        rect.top < window.innerHeight &&
+        rect.bottom >= 0 &&
+        rect.left < window.innerWidth &&
+        rect.right >= 0
+    );
+}
+
+function contentReady(elapsed: number) {
+    if (document.readyState !== "complete") return false;
+    if (document.fonts && document.fonts.status !== "loaded") return false;
+    if (!document.querySelector("h1") && elapsed < NO_H1_WAIT) return false;
+
+    const imagesReady = Array.from(document.images).every(
+        (img) => img.complete || !isOnScreen(img)
+    );
+
+    const videosReady = Array.from(document.querySelectorAll("video")).every(
+        (video) =>
+            !isOnScreen(video) ||
+            Boolean(video.poster) ||
+            video.readyState >= 2 ||
+            video.error !== null ||
+            video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
+            (video.preload === "none" && !video.autoplay)
+    );
+
+    return imagesReady && videosReady;
+}
+
+function readBootLoader() {
+    const spin = document.querySelector("#boot-loader .boot-spin");
+    const elapsed = Number(spin?.getAnimations?.()[0]?.currentTime ?? 0);
+
+    const src = document.querySelector<HTMLImageElement>("#boot-loader img")?.src;
+
+    return { elapsed, src: src?.startsWith("data:") ? src : LogoTransparent };
+}
+
+/* ===== COMPONENT ===== */
 
 export default function Preloader() {
     const [phase, setPhase] = useState<Phase>(() => (shouldShow() ? "enter" : "done"));
-    const [radii, setRadii] = useState(() => revealRadii());
-    const [logoReady, setLogoReady] = useState(false);
+    const [boot] = useState(readBootLoader);
+    const [reach, setReach] = useState(0);
+    const [logoReady, setLogoReady] = useState(boot.elapsed > 0);
 
     const imgRef = useRef<HTMLImageElement>(null);
 
@@ -98,19 +141,20 @@ export default function Preloader() {
         if (phase !== "enter" || !logoReady) return;
 
         const began = performance.now();
+        let readySince: number | null = null;
         let raf = 0;
-
-        const ready = () =>
-            document.readyState === "complete" &&
-            (!document.fonts || document.fonts.status === "loaded") &&
-            !!document.querySelector("h1");
 
         const tick = (now: number) => {
             const elapsed = now - began;
 
-            if (elapsed >= MIN_MS && (ready() || elapsed >= MAX_WAIT)) {
-                setRadii(revealRadii());
-                announceReveal();
+            if (contentReady(elapsed)) readySince ??= now;
+            else readySince = null;
+
+            const settled = readySince !== null && now - readySince >= SETTLE_MS;
+
+            if (elapsed >= MIN_MS && (settled || elapsed >= FAILSAFE_MS)) {
+                setReach(Math.hypot(window.innerWidth / 2, window.innerHeight / 2) * BURST_REACH);
+                announceReveal(); // PageWarp plays the wave on the page underneath
                 setPhase("reveal");
                 return;
             }
@@ -126,7 +170,7 @@ export default function Preloader() {
     useEffect(() => {
         if (phase !== "reveal") return;
 
-        const timer = window.setTimeout(() => setPhase("done"), REVEAL_MS + 600);
+        const timer = window.setTimeout(() => setPhase("done"), GLOW_MS + 500);
 
         return () => window.clearTimeout(timer);
     }, [phase]);
@@ -134,10 +178,11 @@ export default function Preloader() {
     if (phase === "done") return null;
 
     const vars = {
-        "--reveal-ms": `${REVEAL_MS}ms`,
-        "--reveal-from": `${radii.from}px`,
-        "--reveal-to": `${radii.to}px`,
+        "--reveal-to": `${reach}px`,
         "--spin-ms": `${SPIN_MS}ms`,
+        "--spin-delay": `${-(boot.elapsed % SPIN_MS)}ms`,
+        "--slide-delay": `${-boot.elapsed}ms`,
+        "--ring-delay": `${SLOW_MS - boot.elapsed}ms`,
     } as CSSProperties;
 
     return (
@@ -147,11 +192,20 @@ export default function Preloader() {
             className={cn(styles.cover, phase === "reveal" && styles.reveal)}
             style={vars}
             onAnimationEnd={(event) => {
-                if (event.target !== event.currentTarget) return;
-                setPhase("done");
+                if (event.target === event.currentTarget) setPhase("done");
             }}
         >
             <span className="sr-only">Loading</span>
+
+            {/* ===== PULSING RING (only seen when loading is slow) ===== */}
+
+            {phase === "enter" && (
+                <div aria-hidden="true" className={styles.rings}>
+                    <div className={styles.circle} />
+                </div>
+            )}
+
+            {/* ===== LOGO ===== */}
 
             <div
                 className={cn(
@@ -163,7 +217,7 @@ export default function Preloader() {
                 <div className={cn(styles.spin, logoReady && styles.spinning)}>
                     <img
                         ref={imgRef}
-                        src={LogoTransparent}
+                        src={boot.src}
                         alt=""
                         aria-hidden="true"
                         loading="eager"

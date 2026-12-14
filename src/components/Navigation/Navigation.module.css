@@ -360,7 +360,7 @@
 /* ===== FLOATING BURGER (LOWER LEFT, MOBILE ONLY) ===== */
 
 .fab {
-  @apply fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-999 size-12;
+  @apply fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-999 size-12 touch-none;
 }
 
 /* ===== DOCK (DESKTOP ONLY; FILL AND BLUR LIVE ON ::before SO THE DROPDOWN INSIDE CAN STILL BLUR THE PAGE) ===== */
@@ -418,7 +418,7 @@
 /* ===== MOBILE PANEL (SOFT CIRCULAR REVEAL FROM THE BURGER) ===== */
 
 .mobilePanel {
-  @apply invisible fixed inset-0 z-998 flex flex-col overflow-y-auto overscroll-contain bg-white px-6 md:hidden;
+  @apply invisible fixed inset-0 z-998 flex touch-none flex-col overflow-hidden overscroll-none bg-white px-6 md:hidden;
 
   --menu-x: calc(100% - 2.5rem);
   --menu-y: calc(100% - max(1.25rem, env(safe-area-inset-bottom)) - 1.5rem);
@@ -459,8 +459,9 @@
 
 /* ===== MOBILE LINKS (GENTLE STAGGER) ===== */
 
+/* only scrolls if the links truly can't fit, e.g. Services open on a short screen */
 .mobileNav {
-  @apply mt-6 flex shrink-0 flex-col;
+  @apply mt-[clamp(0.5rem,2vh,1.5rem)] flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto overscroll-contain;
 }
 
 .mobileItem {
@@ -473,7 +474,7 @@
 }
 
 .mobileNav .mobileItem {
-  @apply border-b border-neutral-200/70;
+  @apply shrink-0 border-b border-neutral-200/70;
 }
 
 .mobilePanelOpen .mobileItem {
@@ -487,7 +488,7 @@
 }
 
 .mobileLink {
-  @apply flex items-center gap-4 py-4;
+  @apply flex items-center gap-4 py-[clamp(0.5rem,1.8vh,1rem)];
 }
 
 .mobileIndex {
@@ -495,7 +496,7 @@
 }
 
 .mobileTitle {
-  @apply text-[1.75rem] font-medium leading-tight tracking-tight text-foreground transition-colors duration-200;
+  @apply text-[clamp(1.25rem,3.6vh,1.75rem)] font-medium leading-tight tracking-tight text-foreground transition-colors duration-200;
 }
 
 .mobileLinkActive .mobileTitle {
@@ -573,7 +574,7 @@
 }
 
 .mobileSubLink {
-  @apply block py-2.5 pl-3 text-base text-muted transition-colors duration-200;
+  @apply block py-[clamp(0.375rem,1.2vh,0.625rem)] pl-3 text-base text-muted transition-colors duration-200;
 }
 
 .mobileSubLink:hover,
@@ -588,7 +589,7 @@
 /* ===== MOBILE CATALOGUE BUTTON ===== */
 
 .mobileCta {
-  @apply mt-auto shrink-0 pt-8;
+  @apply mt-auto shrink-0 pt-[clamp(0.75rem,3vh,2rem)];
 }
 
 .mobileCta button {

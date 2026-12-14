@@ -1,15 +1,31 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react            from "@vitejs/plugin-react";
 import tailwindcss      from "@tailwindcss/vite";
 import { VitePWA }      from "vite-plugin-pwa";
+import { readFileSync } from "fs";
 import path             from "path";
 import { visualizer }   from "rollup-plugin-visualizer";
 
 const SHADER_PACKAGES =
   /[\\/]node_modules[\\/](@shadergradient|@react-three|three|react-reconciler|its-fine|react-use-measure|suspend-react|zustand|buffer|base64-js)[\\/]/;
 
+const BOOT_LOGO = path.resolve(__dirname, "./src/assets/Hero/logo-transparent.webp");
+
+const bootLogo = (): Plugin => ({
+  name: "boot-logo",
+  transformIndexHtml: {
+    order: "pre",
+    handler(html) {
+      const data = readFileSync(BOOT_LOGO).toString("base64");
+      return html.replace("%BOOT_LOGO%", `data:image/webp;base64,${data}`);
+    },
+  },
+});
+
 export default defineConfig({
   plugins: [
+    bootLogo(),
+
     react(),
 
     tailwindcss(),
@@ -109,7 +125,7 @@ export default defineConfig({
 
             if (SHADER_PACKAGES.test(id)) return "shader";
 
-          if (id.includes("react")) return "react-vendor";
+            if (id.includes("react")) return "react-vendor";
             if (id.includes("motion")) return "motion";
             if (id.includes("swiper")) return "swiper";
             if (id.includes("lenis")) return "lenis";

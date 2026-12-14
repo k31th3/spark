@@ -2,12 +2,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
 import {
-    REVEAL_BAND,
-    REVEAL_MS,
     announceSettled,
     holdTransition,
     isSettled,
-    revealRadii,
     subscribeReveal,
     subscribeSettled,
 } from "../transitionState";
@@ -29,7 +26,8 @@ const END_SCALE_DESKTOP = 2.8;
 const MOBILE_MAX = 768;
 
 const AMOUNT = 16;
-const BURST_AMOUNT = 30;
+const BURST_REACH = 1.7; 
+const BURST_HOLE = 0.6;
 const GLOW_EDGE = 0.46;
 const RING_AT = 0.55;
 const RING_WIDTH = 0.12;
@@ -38,13 +36,12 @@ const MAP_SIZE = 128;
 
 /* ===== SAFARI WARP ===== */
 
-const FORCE_WAVE = false;
-const WAVE_STRENGTH = 1;
+const FORCE_WAVE = false; 
+const WAVE_STRENGTH = 1; 
 const CHAR_BUDGET = 900;
 const BOX_TAGS = "img, picture, video, canvas, svg, button, input, textarea, select, hr";
 const SKIP_TAGS = "script, style, noscript, [data-no-ripple], [contenteditable], [aria-live]";
 
-/* ===== EASING ===== */
 
 function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
@@ -65,8 +62,6 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 }
 
 const easeGlow = cubicBezier(0, 0, 0.58, 1);
-
-const easeReveal = cubicBezier(0.25, 0.46, 0.45, 0.94);
 
 /* ===== ENVIRONMENT CHECKS ===== */
 
@@ -113,30 +108,23 @@ function createRing(mode: "glow" | "burst") {
     const size = vw * (mobile ? GLOW_SIZE_MOBILE : GLOW_SIZE_DESKTOP);
     const endScale = mobile ? END_SCALE_MOBILE : END_SCALE_DESKTOP;
 
-    const radii = revealRadii();
-
     const burst = mode === "burst";
-    const duration = burst ? REVEAL_MS : GLOW_MS;
-    const ease = burst ? easeReveal : easeGlow;
-    const amount = burst ? BURST_AMOUNT : AMOUNT;
+    const duration = GLOW_MS;
 
     const at = (t: number) => {
         const p = Math.min(Math.max(t, 0) / duration, 1);
-        const e = ease(p);
+        const e = easeGlow(p);
 
         const cy = burst ? vh / 2 : vh / 2 + size * (1 - e);
         const front = burst
-            ? radii.from + (radii.to - radii.from) * e - REVEAL_BAND
+            ? Math.hypot(vw / 2, vh / 2) * BURST_REACH * BURST_HOLE * e
             : GLOW_EDGE * size * (1 + (endScale - 1) * e);
-        const envelope = burst
-            ? Math.min(1, p * 8) * (1 - p)
-            : Math.min(1, p * 10) * (1 - e);
 
         return {
             cx: vw / 2,
             cy,
             radius: Math.max(front, 8) / RING_AT,
-            scale: amount * envelope,
+            scale: AMOUNT * Math.min(1, p * 10) * (1 - e),
         };
     };
 
@@ -494,7 +482,7 @@ export default function PageWarp({ children }: { children: ReactNode }) {
         setRunId((n) => n + 1);
     }
 
-    /* ===== REVEAL BURST ===== */
+    /* ===== PRELOADER REVEAL (bursts from the centre) ===== */
 
     useEffect(() => {
         let stopCurrent = () => {};
