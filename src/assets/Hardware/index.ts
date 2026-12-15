@@ -1,0 +1,9 @@
+export { default as HardwareHero } from "./hardware_hero.webp";
+export { default as Assembly } from "./comp_assembly.webp";
+export { default as Infrastructure } from "./network_infra.webp";
+export { default as Peripherals } from "./periph_mngmt.webp";
+export { default as HardwareMaintenance } from "./hardware_maintenance.webp";
+export { default as HardwareProcess1 } from "./initial_assessment.webp";
+export { default as HardwareProcess2 } from "./onsite_deployment.webp";
+export { default as HardwareProcess3 } from "./setup_maintenance.webp";
+export { default as HardwareProcess4 } from "./testing_turnover.webp";

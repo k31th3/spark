@@ -17,6 +17,7 @@ export interface Tab {
 export const SERVICE_LINKS: TabLink[] = [
     { title: "Web development", href: "/web-development" },
     { title: "IT Services", href: "/it-services" },
+    { title: "Hardware", href: "/hardware" },
     { title: "Cloud Solutions", href: "/cloud-solutions" },
     { title: "System Integration", href: "/system-integration" },
     { title: "Support & Maintenance", href: "/support-and-maintenance" },

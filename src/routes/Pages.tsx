@@ -10,6 +10,7 @@ const ContactUs = lazy(() => import("@/pages/ContactUs"));
 // Services
 const WebDevelopment = lazy(() => import("@/pages/WebDevelopment"));
 const ItServices = lazy(() => import("@/pages/ItServices"));
+const Hardware = lazy(() => import("@/pages/Hardware")); 
 const CloudSolutions = lazy(() => import("@/pages/CloudSolutions"));
 const SystemIntegration = lazy(() => import("@/pages/SystemIntegration"));
 const SupportAndMaintenance = lazy(() => import("@/pages/SupportAndMaintenance"));
@@ -30,6 +31,7 @@ export const Pages: RouteObject[] = [
 
     { path: "/web-development", element: <WebDevelopment /> },
     { path: "/it-services", element: <ItServices /> },
+    { path: "/hardware", element: <Hardware /> },
     { path: "/cloud-solutions", element: <CloudSolutions /> },
     { path: "/system-integration", element: <SystemIntegration /> },
     { path: "/support-and-maintenance", element: <SupportAndMaintenance /> },

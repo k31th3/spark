@@ -149,7 +149,7 @@ const SERVICES: { items: HomeServiceItem[] } = {
 			image: Hardware,
 			description:
 				"Reliable equipment, set up and supported, so your team spends less time on broken devices.",
-			href: "/404", 
+			href: "/hardware", 
 			tags: ["Devices", "Networking", "Setup"],
 		},
 		{

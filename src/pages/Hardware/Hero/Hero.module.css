@@ -1,0 +1,65 @@
+@reference "../../../index.css";
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.section {
+  @apply relative bg-background;
+  padding-bottom: 4rem;
+}
+
+.container {
+  @apply max-w-7xl;
+}
+
+/* =========================================================
+   TOP ROW
+========================================================= */
+
+.topRow {
+  @apply w-full;
+}
+
+.scrollHint {
+  @apply inline-flex cursor-pointer items-center gap-1 text-[11px] text-muted transition-colors hover:text-foreground;
+}
+
+/* =========================================================
+   HEADING
+========================================================= */
+
+.heading {
+  @apply text-center;
+}
+
+.title {
+  @apply font-medium text-foreground;
+
+  font-size: clamp(3rem, 9vw, 6rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.subtitle {
+  @apply mx-auto max-w-xl;
+}
+
+@media (min-width: 40rem) {
+  .subtitle {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+/* =========================================================
+   GRAPHIC
+========================================================= */
+
+.graphic {
+  @apply mx-auto w-full max-w-6xl;
+}
+
+.graphicImage {
+  @apply h-auto w-full object-contain;
+}

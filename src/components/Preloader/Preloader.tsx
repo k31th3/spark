@@ -15,7 +15,7 @@ const GLOW_MS = 1100;
 const BURST_REACH = 1.7; 
 const LOGO_WAIT = 700;
 const SETTLE_MS = 250; 
-const FAILSAFE_MS = 30000;
+const FAILSAFE_MS = 5000;
 
 const NO_H1_WAIT = 5000;
 

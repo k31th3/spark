@@ -1,0 +1,105 @@
+@reference "../../../index.css";
+
+.section {
+  @apply relative bg-background;
+
+  padding-block: 8rem;
+}
+
+.container {
+  @apply max-w-7xl;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+  @apply mb-10;
+}
+
+.title {
+  @apply font-medium text-foreground;
+
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* =========================================================
+   STEPS
+========================================================= */
+
+.step {
+  @apply flex w-full cursor-pointer gap-5 border-l-2 border-gray-100 px-6 py-8 text-left opacity-[0.48];
+
+  transition:
+    opacity 300ms ease,
+    background-color 300ms ease,
+    border-color 300ms ease;
+}
+
+@media (hover: hover) {
+  .step:hover {
+    opacity: 0.75;
+  }
+}
+
+.step:focus-visible {
+  @apply outline-2 outline-primary;
+}
+
+.step.active {
+  @apply border-primary bg-purple-50 opacity-100;
+}
+
+.number {
+  @apply grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-purple-100 text-lg font-medium text-primary;
+}
+
+.stepText {
+  @apply flex flex-col gap-1;
+}
+
+.stepTitle {
+  @apply text-lg font-medium text-foreground;
+}
+
+/* =========================================================
+   PHOTO
+========================================================= */
+
+.photo {
+  @apply relative overflow-hidden rounded-3xl bg-neutral-50;
+
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 48rem) {
+  .photo {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 28rem;
+  }
+}
+
+.layer {
+  @apply absolute inset-0 opacity-0;
+
+  transition: opacity 500ms ease;
+}
+
+.layer.layerActive {
+  opacity: 1;
+}
+
+.layerImage {
+  @apply h-full w-full object-cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .layer {
+    transition: none;
+  }
+}

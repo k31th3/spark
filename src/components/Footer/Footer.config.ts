@@ -65,6 +65,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: 'Web development', href: '/web-development' },
       { label: 'IT Services', href: '/it-services' },
+      { label: 'Hardware', href: '/hardware' },
       { label: 'Cloud Solutions', href: '/cloud-solutions' },
       { label: 'System Integration', href: '/system-integration' },
       { label: 'Support & Maintenance', href: '/support-and-maintenance' },

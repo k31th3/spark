@@ -1,0 +1,274 @@
+@reference "../../../index.css";
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.section {
+  @apply relative bg-background;
+
+  padding-top: 4rem;
+  padding-bottom: 8rem;
+}
+
+.container {
+  @apply max-w-7xl;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+  @apply mb-12 sm:mb-16;
+}
+
+.title {
+  @apply font-medium text-foreground;
+
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  @apply max-w-md;
+}
+
+.actions {
+  @apply md:justify-self-end;
+}
+
+@media (min-width: 48rem) {
+  .actions {
+    padding-top: 3.5rem;
+  }
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.card {
+  @apply relative flex flex-col justify-between overflow-hidden rounded-3xl;
+
+  height: 100%;
+  min-height: 22rem;
+  padding: 1.5rem;
+  isolation: isolate;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    min-height: 25rem;
+  }
+
+  .wide {
+    min-height: 25.75rem;
+  }
+}
+
+.wide {
+  padding: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .wide {
+    padding: 2.5rem;
+  }
+}
+
+.stack {
+  @apply justify-start;
+
+  gap: 2.5rem;
+}
+
+/* =========================================================
+   TONES
+========================================================= */
+
+.light {
+  @apply text-foreground;
+
+  background-color: #f3f4f4;
+}
+
+.dark {
+  @apply text-white;
+
+  background: linear-gradient(180deg, #000000 0%, #505050 100%);
+}
+
+.slate {
+  @apply text-white;
+
+  background: linear-gradient(180deg, #505050 0%, #121212 100%);
+}
+
+.photo {
+  @apply bg-neutral-900 text-white;
+}
+
+.photo::after {
+  content: "";
+
+  @apply pointer-events-none absolute inset-0;
+
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.9) 0%,
+    rgb(0 0 0 / 0.55) 40%,
+    rgb(0 0 0 / 0) 70%
+  );
+}
+
+/* =========================================================
+   MEDIA
+========================================================= */
+
+.media {
+  @apply absolute;
+
+  z-index: 0;
+}
+
+.light .media {
+  mix-blend-mode: multiply;
+}
+
+.mediaCover {
+  @apply inset-0;
+}
+
+.mediaTop {
+  @apply inset-x-0 top-0;
+
+  height: 16.375rem;
+}
+
+.mediaCenter {
+  @apply left-1/2;
+
+  top: 2.25rem;
+  width: 12.1875rem;
+  height: 12.1875rem;
+  transform: translateX(-50%);
+}
+
+.mediaCorner {
+  right: -2rem;
+  bottom: -1.6rem;
+  width: 14.4rem;
+  height: 14.4rem;
+}
+
+.mediaImage {
+  @apply h-full w-full object-cover;
+}
+
+.mediaCenter .mediaImage,
+.mediaCorner .mediaImage {
+  @apply object-contain;
+}
+
+/* =========================================================
+   ICON TILES
+========================================================= */
+
+.tiles {
+  @apply absolute left-1/2 flex items-center;
+
+  top: 26%;
+  z-index: 2;
+  transform: translateX(-50%);
+}
+
+.tile {
+  @apply grid h-20 w-20 place-items-center bg-white text-foreground md:h-30 md:w-30;
+}
+
+.tile svg {
+  @apply h-6 w-6 md:h-8 md:w-8;
+}
+
+.tileLink {
+  @apply h-3 w-3 bg-white md:h-4 md:w-4;
+}
+
+/* =========================================================
+   CARD CONTENT
+========================================================= */
+
+.number {
+  @apply relative text-[11px] text-muted;
+
+  z-index: 2;
+}
+
+.dark .number,
+.slate .number,
+.photo .number {
+  @apply text-white/60;
+}
+
+.iconTile {
+  @apply relative grid h-[4.375rem] w-[4.375rem] place-items-center rounded-2xl bg-neutral-100 text-foreground;
+
+  z-index: 2;
+}
+
+.iconTile svg {
+  @apply h-7 w-7;
+}
+
+.text {
+  @apply relative flex flex-col gap-2;
+
+  z-index: 2;
+}
+
+.name {
+  @apply font-medium;
+
+  color: inherit;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.descriptionOnDark {
+  @apply opacity-70;
+}
+
+.row {
+  @apply relative flex flex-wrap items-center justify-between gap-x-6 gap-y-5;
+
+  z-index: 2;
+}
+
+.wide .description {
+  max-width: 19rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.action {
+  @apply relative self-end;
+
+  z-index: 2;
+}
+
+.row .action {
+  @apply self-auto;
+}
+
+.stack .action {
+  @apply self-start;
+}
