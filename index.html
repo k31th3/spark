@@ -33,8 +33,8 @@
         <style>
             #boot-loader { display: none; position: fixed; inset: 0; z-index: 10000; place-items: center; background: #fff; }
 
-            /* 30s matches FAILSAFE_MS in Preloader.tsx */
-            html.preloading #boot-loader { display: grid; animation: boot-gone 0s 30s forwards; }
+            /* should be a bit longer than FAILSAFE_MS in Preloader.tsx */
+            html.preloading #boot-loader { display: grid; animation: boot-gone 0s 6s forwards; }
 
             /* slides up from the bottom, small to full size */
             .boot-logo { position: relative; opacity: 0; }

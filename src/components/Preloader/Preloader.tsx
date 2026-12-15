@@ -8,16 +8,16 @@ import styles from "./Preloader.module.css";
 
 /* ===== TIMING ===== */
 
-const SPIN_MS = 1600;
-const SLOW_MS = 2000; 
+const SPIN_MS = 1600; // keep in sync with index.html
+const SLOW_MS = 2000; // rings only pulse if loading takes longer than this (also in index.html)
 const MIN_MS = 800;
-const GLOW_MS = 1100;
-const BURST_REACH = 1.7; 
+const GLOW_MS = 1100; // same as PageTransition
+const BURST_REACH = 1.7; // x distance to the corner; same as PageWarp.tsx
 const LOGO_WAIT = 700;
-const SETTLE_MS = 250; 
-const FAILSAFE_MS = 1500;
+const SETTLE_MS = 250; // content must stay ready this long (lets late images mount)
+const FAILSAFE_MS = 4000; // upper limit on the wait, so one stuck file can't hold the page
 
-const NO_H1_WAIT = 5000;
+const NO_H1_WAIT = 5000; // for any page that has no <h1>
 
 type Phase = "enter" | "reveal" | "done";
 
@@ -32,7 +32,7 @@ function shouldShow() {
 }
 
 function isOnScreen(el: Element) {
-    if (el.getClientRects().length === 0) return false;
+    if (el.getClientRects().length === 0) return false; // display: none
 
     const rect = el.getBoundingClientRect();
 
@@ -45,31 +45,20 @@ function isOnScreen(el: Element) {
 }
 
 function contentReady(elapsed: number) {
-    if (document.readyState !== "complete") return false;
+    // no document.readyState === "complete": Safari holds it back for off-screen files
     if (document.fonts && document.fonts.status !== "loaded") return false;
     if (!document.querySelector("h1") && elapsed < NO_H1_WAIT) return false;
 
-    const imagesReady = Array.from(document.images).every(
-        (img) => img.complete || !isOnScreen(img)
-    );
-
-    const videosReady = Array.from(document.querySelectorAll("video")).every(
-        (video) =>
-            !isOnScreen(video) ||
-            Boolean(video.poster) ||
-            video.readyState >= 2 ||
-            video.error !== null ||
-            video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
-            (video.preload === "none" && !video.autoplay)
-    );
-
-    return imagesReady && videosReady;
+    // only images visible right now; videos are never waited for (Safari defers their data)
+    return Array.from(document.images).every((img) => img.complete || !isOnScreen(img));
 }
 
+// How long the static loader in index.html has been running, so we can carry on from there.
 function readBootLoader() {
     const spin = document.querySelector("#boot-loader .boot-spin");
     const elapsed = Number(spin?.getAnimations?.()[0]?.currentTime ?? 0);
 
+    // reuse the logo already inside index.html, so there is no second download
     const src = document.querySelector<HTMLImageElement>("#boot-loader img")?.src;
 
     return { elapsed, src: src?.startsWith("data:") ? src : LogoTransparent };
@@ -154,7 +143,7 @@ export default function Preloader() {
 
             if (elapsed >= MIN_MS && (settled || elapsed >= FAILSAFE_MS)) {
                 setReach(Math.hypot(window.innerWidth / 2, window.innerHeight / 2) * BURST_REACH);
-                announceReveal(); // PageWarp plays the wave on the page underneath
+                announceReveal(); 
                 setPhase("reveal");
                 return;
             }
