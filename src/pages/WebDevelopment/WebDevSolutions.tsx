@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import type { CSSProperties } from 'react'
+import { useLenis } from 'lenis/react'
 
 import { Reveal, Section, Wrapper } from '@/components'
 
@@ -6,137 +8,179 @@ import DemoButtons from './DemoButtons'
 import { SOLUTIONS, SOLUTION_CARDS } from './WebDevelopment.config'
 import styles from './WebDevelopment.module.css'
 
-/* =========================================================
-   HELPERS
-========================================================= */
-
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value))
 
-/* =========================================================
-   WEB SOLUTIONS
-========================================================= */
+const PINNED_QUERY = '(prefers-reduced-motion: no-preference)'
+
+const COMMIT = 0.2
+
+const SNAP_DELAY = 80
+
+const SNAP_DURATION = 0.5
 
 function WebDevSolutions() {
-  const slotsRef = useRef<HTMLLIElement[]>([])
+  const lenis = useLenis()
+
+  const trackRef = useRef<HTMLDivElement>(null)
+  const pinRef = useRef<HTMLDivElement>(null)
+  const cardsRef = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
-    const slots = slotsRef.current
+    const track = trackRef.current
+    const pin = pinRef.current
+    const cards = cardsRef.current
+    if (!track || !pin || !cards) return
 
-    if (slots.length < 2) return
-
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-
-    if (reduceMotion) return
+    const query = window.matchMedia(PINNED_QUERY)
+    const last = SOLUTION_CARDS.length - 1
 
     let frame = 0
+    let timer = 0
+    let current = -1
+    let direction = 1
+    let lastY = window.scrollY
+
+    const measure = () => {
+      const rect = track.getBoundingClientRect()
+
+      return {
+        rect,
+        scrollable: rect.height - pin.offsetHeight,
+        top: window.scrollY + rect.top,
+      }
+    }
 
     const update = () => {
       frame = 0
 
-      const rects = slots.map((slot) => slot.getBoundingClientRect())
-      const stuck = slots.map(
-        (slot) => parseFloat(getComputedStyle(slot).top) || 0
-      )
+      if (!query.matches) return
 
-      const arrival = slots.map((_, index) => {
-        if (index === 0) return 0
+      const { rect, scrollable } = measure()
+      if (scrollable <= 0) return
 
-        const bottomOfPrevious = stuck[index - 1] + rects[index - 1].height
-        const travel = bottomOfPrevious - stuck[index]
+      const progress = clamp(-rect.top / scrollable)
 
-        if (travel <= 0) return 0
+      const biased = progress * last + direction * (0.5 - COMMIT)
+      const index = clamp(Math.round(biased), 0, last)
 
-        return clamp((bottomOfPrevious - rects[index].top) / travel)
-      })
+      if (index === current) return
 
-      slots.forEach((slot, index) => {
-        let depth = 0
+      current = index
+      cards.style.setProperty('--active', String(index))
+    }
 
-        for (let next = index + 1; next < slots.length; next += 1) {
-          depth += arrival[next]
-        }
+    const snap = () => {
+      if (!query.matches || current < 0) return
 
-        slot.style.setProperty('--depth', depth.toFixed(3))
-      })
+      const { rect, scrollable, top } = measure()
+      if (scrollable <= 0) return
+
+      const into = -rect.top
+
+      if (into < 0 || into > scrollable) return
+
+      const target = top + (current / last) * scrollable
+
+      if (Math.abs(window.scrollY - target) < 2) return
+
+      if (lenis) {
+        lenis.scrollTo(target, { duration: SNAP_DURATION })
+      } else {
+        window.scrollTo({ top: target, behavior: 'smooth' })
+      }
     }
 
     const onScroll = () => {
+      const y = window.scrollY
+
+      if (y !== lastY) {
+        direction = y > lastY ? 1 : -1
+        lastY = y
+      }
+
       if (!frame) frame = requestAnimationFrame(update)
+
+      window.clearTimeout(timer)
+      timer = window.setTimeout(snap, SNAP_DELAY)
     }
 
     onScroll()
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    query.addEventListener('change', onScroll)
 
     return () => {
       cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
 
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      query.removeEventListener('change', onScroll)
     }
-  }, [])
+  }, [lenis])
 
   return (
     <Section
       id="web-solutions"
       aria-labelledby="solutions-heading"
       spacing="none"
-      className={styles.section}
+      className={`${styles.section} ${styles.solutionsSection}`}
     >
-      <Wrapper.Body className={styles.container}>
-        <div className={styles.solutions}>
+      <div
+        ref={trackRef}
+        className={styles.track}
+        style={{ '--count': SOLUTION_CARDS.length } as CSSProperties}
+      >
+        <div ref={pinRef} className={styles.pin}>
+          <Wrapper.Body className={styles.container}>
+            <div className={styles.solutions}>
+              <div className={styles.solutionsText}>
+                <Reveal variant="slide">
+                  <h2 id="solutions-heading" className={styles.h2}>
+                    {SOLUTIONS.title}
+                  </h2>
+                </Reveal>
 
-          <div className={styles.solutionsText}>
-            <Reveal variant="slide">
-              <h2 id="solutions-heading" className={styles.h2}>
-                {SOLUTIONS.title}
-              </h2>
-            </Reveal>
+                <Reveal variant="slide" delay={100}>
+                  <p className={styles.lead}>{SOLUTIONS.subtitle}</p>
+                </Reveal>
 
-            <Reveal variant="slide" delay={100}>
-              <p className={styles.lead}>{SOLUTIONS.subtitle}</p>
-            </Reveal>
+                <Reveal variant="fade" delay={200}>
+                  <DemoButtons />
+                </Reveal>
+              </div>
 
-            <Reveal variant="fade" delay={200}>
-              <DemoButtons />
-            </Reveal>
-          </div>
+              <ol ref={cardsRef} role="list" className={styles.cards}>
+                {SOLUTION_CARDS.map(({ title, text, icon: CardIcon }, index) => (
+                  <li
+                    key={title}
+                    className={styles.cardSlot}
+                    style={{ '--i': index } as CSSProperties}
+                  >
+                    <article className={styles.card}>
+                      <div className={styles.cardTop}>
+                        <span className={styles.cardIndex}>
+                          ({String(index + 1).padStart(2, '0')})
+                        </span>
+                        <span aria-hidden="true" className={styles.cardDot} />
+                      </div>
 
-          <ol role="list" className={styles.cards}>
-            {SOLUTION_CARDS.map(({ title, text, icon: CardIcon }, index) => (
-              <li
-                key={title}
-                ref={(element) => {
-                  if (element) slotsRef.current[index] = element
-                }}
-                className={styles.cardSlot}
-              >
-                <article className={styles.card}>
-                  <div className={styles.cardTop}>
-                    <span className={styles.cardIndex}>
-                      ({String(index + 1).padStart(2, '0')})
-                    </span>
+                      <span aria-hidden="true" className={styles.cardTile}>
+                        <CardIcon size={22} />
+                      </span>
 
-                    <span aria-hidden="true" className={styles.cardDot} />
-                  </div>
-
-                  <span aria-hidden="true" className={styles.cardTile}>
-                    <CardIcon size={22} />
-                  </span>
-
-                  <h3 className={styles.cardTitle}>{title}</h3>
-                  <p className={styles.cardText}>{text}</p>
-                </article>
-              </li>
-            ))}
-          </ol>
-
+                      <h3 className={styles.cardTitle}>{title}</h3>
+                      <p className={styles.cardText}>{text}</p>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Wrapper.Body>
         </div>
-      </Wrapper.Body>
+      </div>
     </Section>
   )
 }

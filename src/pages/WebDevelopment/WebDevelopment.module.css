@@ -134,22 +134,30 @@
    WEB SOLUTIONS
 ========================================================= */
 
+@property --active {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.solutionsSection {
+  padding-block: 0;
+}
+
+.track {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
 .solutions {
-  @apply grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16;
+  @apply grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16;
 }
 
 .solutionsText {
-  @apply flex flex-col items-start gap-6 lg:sticky lg:top-28;
+  @apply flex flex-col items-start gap-6;
 }
 
 .cards {
   @apply m-0 flex list-none flex-col gap-4 p-0;
-}
-
-.cardSlot {
-  @apply sticky;
-
-  top: 6.5rem;
 }
 
 .card {
@@ -157,17 +165,6 @@
 
   aspect-ratio: 10 / 7;
   min-height: 15rem;
-  transform: scale(max(0.88, calc(1 - var(--depth, 0) * 0.04)));
-  transform-origin: 50% 0;
-  will-change: transform;
-}
-
-.card::after {
-  content: '';
-
-  @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-white;
-
-  opacity: min(calc(var(--depth, 0) * 0.2), 0.5);
 }
 
 .cardTop {
@@ -197,6 +194,163 @@
   @apply m-0 mt-3 max-w-sm text-sm leading-relaxed text-white/60;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    padding-block: 0;
+    height: calc(100vh + (var(--count, 4) - 1) * 60vh);
+    height: calc(100svh + (var(--count, 4) - 1) * 60svh);
+  }
+
+  .pin {
+    @apply sticky top-0 flex items-center overflow-hidden;
+
+    height: 100vh;
+    height: 100svh;
+  }
+
+  .solutions {
+    gap: 0.5rem;
+  }
+
+  .solutionsText {
+    @apply relative;
+
+    z-index: 20;
+    gap: 1rem;
+  }
+
+  .cards {
+    --h: min(16rem, 30svh);
+    --pad: 4rem;
+    --flip: 160deg;
+    --y: calc(var(--h) * 1.05);
+    --gap: calc(var(--h) * 0.1);
+
+    @apply relative block;
+
+    height: calc(var(--h) + var(--pad) * 2);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 2.5rem,
+      #000 calc(100% - 2.5rem),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 2.5rem,
+      #000 calc(100% - 2.5rem),
+      transparent 100%
+    );
+    perspective: calc(var(--h) * 2.2);
+    perspective-origin: 50% 50%;
+
+    transition: --active 1.0s linear(0, 0.079, 0.253, 0.452, 0.635, 0.784, 0.894, 0.967, 1.01, 1.031, 1.038, 1.036, 1.03, 1.023, 1.015, 1.009, 1.005, 1.002, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1);
+  }
+
+  .cardSlot {
+    @apply absolute inset-x-0;
+
+    top: var(--pad, 0px);
+    --o: clamp(-2, calc(var(--i, 0) - var(--active, 0)), 2);
+    --abs: max(var(--o), calc(var(--o) * -1));
+    --c: clamp(-1, var(--o), 1);
+    --e: calc(var(--o) - var(--c));
+
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+
+    transform: translateY(calc(var(--c) * var(--y) + var(--e) * var(--gap)))
+      rotateX(calc(var(--c) * var(--flip)))
+      scale(calc(1 - min(var(--abs), 1) * 0.14));
+    z-index: calc(10 - var(--abs) * 3);
+    will-change: transform;
+  }
+
+  .cardSlot::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: min(100%, 42rem);
+    translate: -50% 0;
+    border-radius: 1rem;
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.05),
+      rgb(0 0 0 / 0.1)
+    );
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    opacity: calc(1 - max(var(--abs) - 1, 0) * 0.5);
+  }
+
+  .card {
+    @apply mx-auto h-full;
+    backface-visibility: hidden;
+    opacity: calc(1 - min(var(--abs), 1) * 0.5);
+    width: min(100%, 42rem);
+    min-height: 0;
+    aspect-ratio: auto;
+    padding: 1rem;
+  }
+
+  .cardTile {
+    @apply mt-3 size-11;
+  }
+
+  .cardTitle {
+    @apply mt-4 text-xl;
+  }
+
+  .cardText {
+    @apply mt-2 text-[0.8125rem];
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .pin .container {
+    max-width: 90rem;
+  }
+
+  .solutions {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+
+  .solutionsText {
+    gap: 1.5rem;
+  }
+
+  .cards {
+    --h: min(30rem, 54vh);
+    --y: calc(var(--h) * 1.12);
+    --pad: 0px;
+
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+
+  .cardTile {
+    @apply mt-5 size-13;
+  }
+
+  .cardTitle {
+    @apply mt-8 text-3xl;
+  }
+
+  .cardText {
+    @apply mt-3 text-sm;
+  }
+}
+
 /* =========================================================
    WHY IT MATTERS
 ========================================================= */
@@ -205,9 +359,9 @@
   @apply grid gap-10 md:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] md:items-stretch md:gap-16;
 }
 
-
 .whyPanel {
   @apply relative mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-neutral-100 md:mx-0 md:max-w-none;
+
   aspect-ratio: 4 / 5;
 }
 
@@ -220,6 +374,7 @@
 
 .whyPanel .mediaImage {
   @apply object-cover;
+
   object-position: 50% 50%;
 }
 
@@ -247,14 +402,5 @@
   .scrollLabel,
   .scrollArrow {
     transition: none;
-  }
-
-  .card {
-    transform: none;
-    will-change: auto;
-  }
-
-  .card::after {
-    display: none;
   }
 }

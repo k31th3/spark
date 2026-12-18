@@ -1,0 +1,61 @@
+@reference "../../index.css";
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.section {
+  @apply relative flex w-full items-center bg-background;
+
+  min-height: 640px;
+  padding-top: 7rem;
+  padding-bottom: 4rem;
+}
+
+.container {
+  @apply w-full max-w-7xl;
+}
+
+.stack {
+  @apply text-center;
+}
+
+/* =========================================================
+   404 GRAPHIC (SVG)
+========================================================= */
+
+.graphic {
+  @apply mx-auto w-full max-w-3xl;
+}
+
+.graphicImage {
+  @apply h-auto w-full select-none object-contain;
+}
+
+/* =========================================================
+   COPY
+========================================================= */
+
+.copy {
+  @apply text-center;
+}
+
+.title {
+  @apply font-semibold text-foreground;
+
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  @apply mx-auto max-w-lg text-balance;
+}
+
+@media (min-width: 40rem) {
+  .subtitle {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+}
